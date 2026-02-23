@@ -1,199 +1,1023 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio Deep Dive | Abdullah Jobayer</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            100: '#ede9fe',
-                            500: '#7c3aed',
-                            600: '#6d28d9'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Studies — Abdullah Jobayer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #030712;
+      --bg1:     #0d1117;
+      --bg2:     #111827;
+      --bg3:     #161d2e;
+      --border:  rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.12);
+      --text:    #f1f5f9;
+      --muted:   #94a3b8;
+      --muted2:  #64748b;
+      --accent:  #8b5cf6;
+      --green:   #10b981;
+      --blue:    #3b82f6;
+      --orange:  #f59e0b;
+      --mono:    'JetBrains Mono', monospace;
+      --sans:    'Inter', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 10% 0%, rgba(124,58,237,0.14) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 90% 100%, rgba(59,130,246,0.08) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    * { position: relative; z-index: 1; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(3,7,18,0.8);
+      backdrop-filter: blur(20px) saturate(1.8);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+      letter-spacing: 0.01em;
+    }
+    .nav-links a:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    .nav-links a.active { color: var(--text); background: rgba(139,92,246,0.15); }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      padding: 8rem 2rem 4rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .page-eyebrow::before { content: '//'; opacity: 0.45; }
+
+    .page-title {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin-bottom: 1.25rem;
+    }
+
+    .page-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 620px;
+      line-height: 1.75;
+    }
+
+    /* ── CASE STUDY LAYOUT ── */
+    .case-study {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .case-study:last-of-type { border-bottom: none; }
+
+    /* ── CS HEADER ── */
+    .cs-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+      margin-bottom: 3rem;
+    }
+
+    .cs-num {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted2);
+      margin-bottom: 0.6rem;
+    }
+
+    .cs-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.0;
+      margin-bottom: 0.5rem;
+    }
+
+    .cs-tagline {
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 500px;
+    }
+
+    .cs-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 5px;
+      letter-spacing: 0.04em;
+      border: 1px solid;
+    }
+    .badge-purple { color: #a78bfa; border-color: rgba(167,139,250,0.3); background: rgba(167,139,250,0.08); }
+    .badge-blue   { color: #60a5fa; border-color: rgba(96,165,250,0.3);  background: rgba(96,165,250,0.08);  }
+    .badge-green  { color: #34d399; border-color: rgba(52,211,153,0.3);  background: rgba(52,211,153,0.08);  }
+    .badge-orange { color: #fbbf24; border-color: rgba(251,191,36,0.3);  background: rgba(251,191,36,0.08);  }
+    .badge-slate  { color: #94a3b8; border-color: rgba(148,163,184,0.2); background: rgba(148,163,184,0.05); }
+
+    /* ── KEY METRICS ── */
+    .cs-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 3rem;
+    }
+
+    .cs-metric {
+      flex: 1;
+      min-width: 140px;
+      background: var(--bg1);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.03em;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--muted2);
+      margin-top: 0.2rem;
+      font-weight: 400;
+    }
+
+    /* ── TWO-COL ── */
+    .cs-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    @media (max-width: 760px) { .cs-two-col { grid-template-columns: 1fr; } }
+
+    .cs-three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    @media (max-width: 900px) { .cs-three-col { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .cs-three-col { grid-template-columns: 1fr; } }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .card-label {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted2);
+      margin-bottom: 1rem;
+    }
+
+    /* ── CODE-LIKE PATH ── */
+    .path-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .path-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.75rem;
+      align-items: start;
+    }
+
+    .path-key {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      font-weight: 500;
+      color: var(--accent);
+      white-space: nowrap;
+      padding-top: 0.05em;
+    }
+
+    .path-val {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── FEATURE LIST ── */
+    .feat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .feat-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .feat-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      margin-top: 0.45em;
+    }
+
+    .feat-dot.green { background: var(--green); }
+    .feat-dot.blue  { background: var(--blue); }
+    .feat-dot.orange { background: var(--orange); }
+
+    /* ── FLOW DIAGRAM ── */
+    .flow-block {
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0;
+    }
+
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .flow-box {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 7px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+
+    .flow-box-purple { color: #a78bfa; border-color: rgba(167,139,250,0.3); background: rgba(167,139,250,0.07); }
+    .flow-box-blue   { color: #60a5fa; border-color: rgba(96,165,250,0.3); background: rgba(96,165,250,0.07); }
+    .flow-box-green  { color: #34d399; border-color: rgba(52,211,153,0.3); background: rgba(52,211,153,0.07); }
+    .flow-box-orange { color: #fbbf24; border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.07); }
+
+    .flow-sub {
+      font-size: 0.62rem;
+      color: var(--muted2);
+      margin-top: 0.35rem;
+      font-family: var(--mono);
+    }
+
+    .flow-arrow {
+      font-size: 0.9rem;
+      color: var(--muted2);
+      padding: 0 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    /* ── INLINE CODE ── */
+    code {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #a78bfa;
+      background: rgba(167,139,250,0.1);
+      border: 1px solid rgba(167,139,250,0.18);
+      padding: 0.1em 0.4em;
+      border-radius: 4px;
+    }
+
+    /* ── CALLOUT ── */
+    .callout {
+      display: flex;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      margin-bottom: 2.5rem;
+    }
+
+    .callout-info    { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2); color: #93c5fd; }
+    .callout-warning { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); color: #fcd34d; }
+    .callout-purple  { background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.2); color: #c4b5fd; }
+
+    .callout-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.1em; }
+
+    /* ── SECTION DIVIDER ── */
+    .cs-section-title {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted2);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── STACK ROW ── */
+    .stack-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stack-chip {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border2);
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+    }
+
+    /* ── IMPACT BULLETS ── */
+    .impact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .impact-item {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      font-size: 0.87rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .impact-num {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(139,92,246,0.1);
+      border: 1px solid rgba(139,92,246,0.2);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 0.15em;
+    }
+
+    /* ── REPO LINK ── */
+    .repo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      background: rgba(139,92,246,0.08);
+      border: 1px solid rgba(139,92,246,0.25);
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .repo-link:hover { background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.4); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-left { font-family: var(--mono); font-size: 0.72rem; color: var(--muted2); }
+    .footer-left strong { color: var(--muted); }
+
+    .footer-right { display: flex; gap: 1.25rem; }
+    .footer-right a {
+      font-size: 0.75rem; color: var(--muted2); text-decoration: none;
+      transition: color 0.2s; font-family: var(--mono);
+    }
+    .footer-right a:hover { color: var(--text); }
+
+    /* ── FADE ── */
+    .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.55s ease, transform 0.55s ease; }
+    .fade-up.visible { opacity: 1; transform: none; }
+
+    .divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--border2), transparent); }
+
+    @media (max-width: 640px) {
+      .page-header, .case-study { padding-left: 1.25rem; padding-right: 1.25rem; }
+      nav { padding: 0 1.25rem; }
+      footer { padding: 1.5rem 1.25rem; }
+      .cs-metrics { flex-direction: column; gap: 0; }
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 antialiased">
-    <header class="border-b border-slate-800/80 bg-slate-950/95 backdrop-blur sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <a href="./index.html" class="font-bold text-lg tracking-tight">Abdullah Jobayer</a>
-            <nav class="flex items-center gap-5 text-sm">
-                <a href="./index.html" class="text-slate-300 hover:text-white transition">Home</a>
-                <a href="./portfolio.html" class="text-brand-100">Portfolio</a>
-                <a href="./thankyouportfolio.html" class="text-slate-300 hover:text-white transition">Contact</a>
-            </nav>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="./index.html" class="nav-logo">aj<span>.</span>dev</a>
+    <ul class="nav-links">
+      <li><a href="./index.html">Home</a></li>
+      <li><a href="./portfolio.html" class="active">Case Studies</a></li>
+      <li><a href="./thankyouportfolio.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-eyebrow">Technical Case Studies</div>
+    <h1 class="page-title">Three systems.<br />Architecture-first.</h1>
+    <p class="page-sub">
+      Each section below documents the real folder structure, module responsibilities, data flows, and engineering trade-offs derived directly from repository code. No inflated claims — scope is stated precisely.
+    </p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       CASE STUDY 1 — INKBYTE
+  ══════════════════════════════════════════════════ -->
+  <section class="case-study fade-up">
+    <div class="cs-header">
+      <div>
+        <div class="cs-num">Case Study 01 · Community Platform</div>
+        <h2 class="cs-title">InkByte</h2>
+        <p class="cs-tagline">Multi-feature blogging platform with live interaction layer, admin backoffice, OAuth, and real-time chat.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;align-items:flex-end;">
+        <div class="cs-badges">
+          <span class="badge badge-purple">PHP / Laravel</span>
+          <span class="badge badge-blue">Livewire</span>
+          <span class="badge badge-blue">Filament</span>
+          <span class="badge badge-green">Pusher</span>
+          <span class="badge badge-orange">Socialite</span>
         </div>
-    </header>
+        <a href="https://github.com/abdullah2323442/InkByte" target="_blank" rel="noopener" class="repo-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          View Repository
+        </a>
+      </div>
+    </div>
 
-    <main class="max-w-7xl mx-auto px-6 py-14">
-        <section>
-            <p class="text-brand-100 text-sm font-semibold uppercase tracking-wide">Deep Technical Portfolio</p>
-            <h1 class="mt-3 text-4xl md:text-5xl font-black max-w-4xl">Repository-level architecture, not just screenshots.</h1>
-            <p class="mt-5 text-slate-300 max-w-4xl leading-relaxed">
-                The content below is based on direct repository structure and code-level patterns for InkByte, Plant Disease Detection, and thesisrepo-backup. Each section highlights architecture, feature engineering, and realistic constraints to keep claims credible.
-            </p>
-        </section>
+    <div class="cs-metrics">
+      <div class="cs-metric"><div class="metric-val">5</div><div class="metric-label">Core Livewire components</div></div>
+      <div class="cs-metric"><div class="metric-val">3</div><div class="metric-label">Filament resource types</div></div>
+      <div class="cs-metric"><div class="metric-val">2</div><div class="metric-label">Auth strategies (password + OAuth)</div></div>
+      <div class="cs-metric"><div class="metric-val">RT</div><div class="metric-label">Pusher real-time messaging</div></div>
+      <div class="cs-metric"><div class="metric-val">i18n</div><div class="metric-label">Locale-aware UI routes</div></div>
+    </div>
 
-        <section class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/40 p-6 md:p-8">
-            <div class="flex items-start justify-between gap-4 flex-wrap">
-                <div>
-                    <h2 class="text-2xl md:text-3xl font-bold">1) InkByte</h2>
-                    <p class="mt-2 text-slate-300">Laravel community blogging platform with engagement and admin operations.</p>
-                </div>
-                <a href="https://github.com/abdullah2323442/InkByte" target="_blank" class="text-sm text-brand-100 hover:text-white">Open Repository →</a>
-            </div>
+    <div class="cs-section-title">System Overview</div>
+    <div class="callout callout-purple">
+      <span class="callout-icon">ℹ</span>
+      <span>InkByte is a server-rendered Laravel monolith. The API surface is intentionally minimal (Sanctum token management + chat events). All primary UX is Blade-rendered with Livewire components hydrated over WebSocket — not a SPA or headless API.</span>
+    </div>
 
-            <div class="mt-6 grid md:grid-cols-2 gap-4 text-sm">
-                <div class="rounded-xl border border-slate-800 p-4">
-                    <p class="font-semibold">Tech Stack</p>
-                    <ul class="mt-3 text-slate-300 space-y-2 list-disc pl-5">
-                        <li>Backend: PHP Laravel monolith</li>
-                        <li>Frontend: Blade, Livewire, Tailwind, Vite</li>
-                        <li>Admin: Filament resources and widgets</li>
-                        <li>Auth: Jetstream/Fortify/Sanctum + Socialite OAuth</li>
-                        <li>Realtime: Chatify with Pusher integration</li>
-                    </ul>
-                </div>
-                <div class="rounded-xl border border-slate-800 p-4">
-                    <p class="font-semibold">Architecture Highlights</p>
-                    <ul class="mt-3 text-slate-300 space-y-2 list-disc pl-5">
-                        <li>Controllers for post flows and OAuth callbacks</li>
-                        <li>Livewire modules for comments, likes, post lists</li>
-                        <li>Eloquent models for posts, categories, comments, like pivots</li>
-                        <li>Route split between web interactions and minimal API endpoints</li>
-                        <li>Config-driven chat module and media-enabled messaging</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="mt-5 rounded-xl border border-brand-600/30 bg-brand-600/10 p-4">
-                <p class="font-semibold">Portfolio-ready impact summary</p>
-                <ul class="mt-2 text-slate-200 text-sm list-disc pl-5 space-y-1.5">
-                    <li>Developed a multi-feature blogging system with interactive user engagement and structured admin workflows.</li>
-                    <li>Implemented OAuth login and account management while integrating real-time chat for user communication.</li>
-                    <li>Delivered a modular Laravel architecture using Livewire for dynamic UX without overcomplicating API surface area.</li>
-                </ul>
-            </div>
-        </section>
-
-        <section class="mt-8 rounded-2xl border border-slate-800 bg-slate-900/40 p-6 md:p-8">
-            <div class="flex items-start justify-between gap-4 flex-wrap">
-                <div>
-                    <h2 class="text-2xl md:text-3xl font-bold">2) Plant Disease Detection</h2>
-                    <p class="mt-2 text-slate-300">Laravel diagnostic workflow powered by external AI inference services.</p>
-                </div>
-                <a href="https://github.com/abdullah2323442/Plant-Disease-Detection" target="_blank" class="text-sm text-brand-100 hover:text-white">Open Repository →</a>
-            </div>
-
-            <div class="mt-6 grid md:grid-cols-2 gap-4 text-sm">
-                <div class="rounded-xl border border-slate-800 p-4">
-                    <p class="font-semibold">Tech Stack</p>
-                    <ul class="mt-3 text-slate-300 space-y-2 list-disc pl-5">
-                        <li>Backend: Laravel with authenticated user workflows</li>
-                        <li>Frontend: Blade + Tailwind + Alpine + Vite</li>
-                        <li>API Integrations: Plant.id and treatment suggestion service patterns</li>
-                        <li>Networking: Guzzle-based API client abstraction</li>
-                        <li>Storage: public disk image persistence and scan records</li>
-                    </ul>
-                </div>
-                <div class="rounded-xl border border-slate-800 p-4">
-                    <p class="font-semibold">Architecture Highlights</p>
-                    <ul class="mt-3 text-slate-300 space-y-2 list-disc pl-5">
-                        <li>ScanController lifecycle: create, store, show, delete with ownership guards</li>
-                        <li>PlantIdClient service encapsulates encoding, API calls, and response parsing</li>
-                        <li>Scan model uses JSON casting for diagnosis payload management</li>
-                        <li>History and status-driven UX for submitted analyses</li>
-                        <li>Deployment-oriented scripts and optimization documentation</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="mt-5 rounded-xl border border-brand-600/30 bg-brand-600/10 p-4">
-                <p class="font-semibold">Portfolio-ready impact summary</p>
-                <ul class="mt-2 text-slate-200 text-sm list-disc pl-5 space-y-1.5">
-                    <li>Built an AI-assisted diagnosis flow from image upload to historical result management in a secure user context.</li>
-                    <li>Designed service-layer external inference integration with explicit error handling and resilient data persistence.</li>
-                    <li>Implemented production-conscious upload validation and lifecycle controls for user-generated medical-adjacent data.</li>
-                </ul>
-            </div>
-        </section>
-
-        <section class="mt-8 rounded-2xl border border-slate-800 bg-slate-900/40 p-6 md:p-8">
-            <div class="flex items-start justify-between gap-4 flex-wrap">
-                <div>
-                    <h2 class="text-2xl md:text-3xl font-bold">3) thesisrepo-backup</h2>
-                    <p class="mt-2 text-slate-300">Large role-driven thesis management platform with integration services.</p>
-                </div>
-                <a href="https://github.com/abdullah2323442/thesisrepo-backup" target="_blank" class="text-sm text-brand-100 hover:text-white">Open Repository →</a>
-            </div>
-
-            <div class="mt-6 grid md:grid-cols-2 gap-4 text-sm">
-                <div class="rounded-xl border border-slate-800 p-4">
-                    <p class="font-semibold">Tech Stack</p>
-                    <ul class="mt-3 text-slate-300 space-y-2 list-disc pl-5">
-                        <li>Backend: Laravel with segmented role namespaces</li>
-                        <li>Frontend: Blade + Tailwind + Alpine + Vite</li>
-                        <li>Data Integration: external university APIs with throttled routes</li>
-                        <li>Data Ops: Excel import/export workflows and report tooling</li>
-                        <li>Operational support: documentation + test artifacts</li>
-                    </ul>
-                </div>
-                <div class="rounded-xl border border-slate-800 p-4">
-                    <p class="font-semibold">Architecture Highlights</p>
-                    <ul class="mt-3 text-slate-300 space-y-2 list-disc pl-5">
-                        <li>Controller boundaries by role: Admin, Advisor, Supervisor, Student, and more</li>
-                        <li>Service layer for student/supervisor sync and assignment logic</li>
-                        <li>Role middleware and route grouping for strict access isolation</li>
-                        <li>End-to-end report lifecycle with review and annotation support</li>
-                        <li>Notification and performance-oriented endpoint patterns</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="mt-5 rounded-xl border border-brand-600/30 bg-brand-600/10 p-4">
-                <p class="font-semibold">Portfolio-ready impact summary</p>
-                <ul class="mt-2 text-slate-200 text-sm list-disc pl-5 space-y-1.5">
-                    <li>Engineered a multi-role academic management system with clear route, middleware, and controller segmentation.</li>
-                    <li>Implemented service-driven external data synchronization and supervisor assignment flows at institutional scale.</li>
-                    <li>Delivered report submission, feedback, and workflow tooling with operational documentation for maintainability.</li>
-                </ul>
-            </div>
-        </section>
-
-        <section class="mt-8 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-6 text-sm">
-            <h2 class="text-lg font-semibold text-amber-200">Accuracy and Responsible Positioning</h2>
-            <ul class="mt-3 space-y-2 text-amber-100/90 list-disc pl-5">
-                <li>Plant Disease Detection uses external inference APIs; this portfolio does not claim custom model training in-repo.</li>
-                <li>All three repositories are represented as Laravel monolith systems, not microservices.</li>
-                <li>Security/process concerns visible in repository data should be remediated before enterprise marketing claims.</li>
-            </ul>
-        </section>
-
-        <section class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/40 p-7 md:p-9">
-            <h2 class="text-2xl md:text-3xl font-bold">Cross-Project Positioning Statement</h2>
-            <p class="mt-4 text-slate-300 max-w-5xl leading-relaxed">
-                Built and delivered three Laravel-centered systems across social content, AI-assisted diagnostics, and enterprise academic workflow automation. Demonstrated consistent strengths in monolithic web architecture, role-based access control, external API integration, and production-oriented implementation discipline.
-            </p>
-            <div class="mt-6 flex flex-wrap gap-3">
-                <a href="./thankyouportfolio.html" class="px-5 py-3 rounded-lg bg-brand-600 hover:bg-brand-500 transition font-semibold">Contact for Collaboration</a>
-                <a href="./index.html" class="px-5 py-3 rounded-lg border border-slate-700 hover:border-slate-500 transition font-semibold">Back to Home</a>
-            </div>
-        </section>
-    </main>
-
-    <footer class="border-t border-slate-800/80">
-        <div class="max-w-7xl mx-auto px-6 py-6 text-sm text-slate-400 flex flex-wrap items-center justify-between gap-3">
-            <p>© 2026 MD Abdullah Jobayer</p>
-            <p>Technical portfolio built from repository-level analysis</p>
+    <div class="cs-section-title">Architecture Map</div>
+    <div class="cs-two-col">
+      <div class="card">
+        <div class="card-label">HTTP Layer — Controllers</div>
+        <div class="path-list">
+          <div class="path-item"><span class="path-key">HomeController</span><span class="path-val">blog listing, category filter, search routing</span></div>
+          <div class="path-item"><span class="path-key">PostController</span><span class="path-val">post CRUD, slug resolution, visibility logic</span></div>
+          <div class="path-item"><span class="path-key">GoogleController</span><span class="path-val">Socialite OAuth callback, user upsert, session init</span></div>
         </div>
-    </footer>
+      </div>
+      <div class="card">
+        <div class="card-label">Livewire Layer — Interactive Components</div>
+        <div class="path-list">
+          <div class="path-item"><span class="path-key">PostList</span><span class="path-val">paginated listing with reactive category/search filters</span></div>
+          <div class="path-item"><span class="path-key">PostComments</span><span class="path-val">threaded comment submission and real-time refresh</span></div>
+          <div class="path-item"><span class="path-key">LikeButton</span><span class="path-val">toggle-like with optimistic UI via likes pivot table</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Filament Admin Layer</div>
+        <div class="path-list">
+          <div class="path-item"><span class="path-key">PostResource</span><span class="path-val">admin CRUD, status toggle, bulk actions</span></div>
+          <div class="path-item"><span class="path-key">UserResource</span><span class="path-val">user management, role assignment, 2FA status</span></div>
+          <div class="path-item"><span class="path-key">CommentResource</span><span class="path-val">moderation queue with approval/rejection actions</span></div>
+          <div class="path-item"><span class="path-key">Widgets / Charts</span><span class="path-val">aggregate post/user/engagement visualizations</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Domain Models (Eloquent)</div>
+        <div class="path-list">
+          <div class="path-item"><span class="path-key">Post</span><span class="path-val">belongsTo Category, hasMany Comments, morphMany Likes</span></div>
+          <div class="path-item"><span class="path-key">Category</span><span class="path-val">hasMany Posts, slug-based routing</span></div>
+          <div class="path-item"><span class="path-key">Comment</span><span class="path-val">belongsTo Post + User, self-referential threading</span></div>
+          <div class="path-item"><span class="path-key">likes (pivot)</span><span class="path-val">polymorphic, user_id + likeable_type + likeable_id</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-section-title">Data &amp; Integration Flow</div>
+    <div class="flow-block">
+      <div class="card-label" style="margin-bottom:1.25rem;">Auth Flow — Google OAuth</div>
+      <div class="flow-row" style="flex-wrap:wrap; gap:0.25rem; row-gap:0.75rem; align-items:center;">
+        <div class="flow-step"><div class="flow-box flow-box-purple">User clicks<br/>"Sign in with Google"</div><div class="flow-sub">web route</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-blue">Socialite::redirect()<br/>to Google OAuth</div><div class="flow-sub">GoogleController</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-green">Callback returns<br/>provider user object</div><div class="flow-sub">GoogleController@callback</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-orange">User::updateOrCreate()<br/>→ Auth::login()</div><div class="flow-sub">Eloquent upsert</div></div>
+      </div>
+      <div style="margin-top:2rem;">
+        <div class="card-label" style="margin-bottom:1.25rem;">Real-time Chat Flow — Chatify + Pusher</div>
+        <div class="flow-row" style="flex-wrap:wrap; gap:0.25rem; row-gap:0.75rem; align-items:center;">
+          <div class="flow-step"><div class="flow-box flow-box-purple">User sends<br/>message</div><div class="flow-sub">Chatify JS client</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-box flow-box-blue">POST /chatify/send<br/>route + controller</div><div class="flow-sub">Laravel backend</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-box flow-box-green">MessageSent event<br/>broadcast via Pusher</div><div class="flow-sub">Broadcasting</div></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-box flow-box-orange">Recipient JS<br/>receives push</div><div class="flow-sub">Echo / Pusher SDK</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-section-title">Features Delivered</div>
+    <div class="cs-three-col">
+      <div class="card">
+        <div class="card-label">Content &amp; Discovery</div>
+        <div class="feat-list">
+          <div class="feat-item"><div class="feat-dot"></div>Blog listing with category filtering</div>
+          <div class="feat-item"><div class="feat-dot"></div>Full-text search via Livewire reactive props</div>
+          <div class="feat-item"><div class="feat-dot"></div>Post detail with threaded comments</div>
+          <div class="feat-item"><div class="feat-dot"></div>Like toggle with pivot-table persistence</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Auth &amp; Account</div>
+        <div class="feat-list">
+          <div class="feat-item"><div class="feat-dot green"></div>Google OAuth via Socialite</div>
+          <div class="feat-item"><div class="feat-dot green"></div>Password auth with Jetstream/Fortify</div>
+          <div class="feat-item"><div class="feat-dot green"></div>Two-factor authentication views</div>
+          <div class="feat-item"><div class="feat-dot green"></div>Sanctum API token management UI</div>
+          <div class="feat-item"><div class="feat-dot green"></div>Profile / security settings</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Admin &amp; Operations</div>
+        <div class="feat-list">
+          <div class="feat-item"><div class="feat-dot blue"></div>Filament resource CRUD for all entities</div>
+          <div class="feat-item"><div class="feat-dot blue"></div>Dashboard aggregate charts and widgets</div>
+          <div class="feat-item"><div class="feat-dot blue"></div>Comment moderation queue</div>
+          <div class="feat-item"><div class="feat-dot blue"></div>Real-time chat with media attachments</div>
+          <div class="feat-item"><div class="feat-dot blue"></div>Locale switching (en/fr routes)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-section-title">Full Stack</div>
+    <div class="stack-row">
+      <span class="stack-chip">PHP 8+</span><span class="stack-chip">Laravel</span><span class="stack-chip">Livewire 3</span>
+      <span class="stack-chip">Filament 3</span><span class="stack-chip">Jetstream</span><span class="stack-chip">Fortify</span>
+      <span class="stack-chip">Sanctum</span><span class="stack-chip">Socialite</span><span class="stack-chip">Chatify</span>
+      <span class="stack-chip">Pusher</span><span class="stack-chip">Blade</span><span class="stack-chip">Tailwind CSS</span>
+      <span class="stack-chip">Vite</span><span class="stack-chip">MySQL</span><span class="stack-chip">Laravel Storage</span>
+    </div>
+
+    <div class="cs-section-title">Engineering Impact</div>
+    <div class="impact-list">
+      <div class="impact-item"><span class="impact-num">01</span>Designed a dual-layer UX: Livewire components handle all interactive reading/engagement, while Filament handles structured admin operations — without duplicating view logic.</div>
+      <div class="impact-item"><span class="impact-num">02</span>Implemented Google OAuth as a first-class citizen with upserting user records, maintaining compatibility with password-based Jetstream auth on the same accounts.</div>
+      <div class="impact-item"><span class="impact-num">03</span>Real-time messaging was integrated with zero custom WebSocket code — Chatify handles the client protocol and Pusher the transport layer, keeping backend complexity minimal.</div>
+      <div class="impact-item"><span class="impact-num">04</span>Locale-aware routing supports multilingual expansion as a first-class concern at the route layer, not bolted on as a query parameter.</div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════════════════
+       CASE STUDY 2 — PLANT DISEASE DETECTION
+  ══════════════════════════════════════════════════ -->
+  <section class="case-study fade-up">
+    <div class="cs-header">
+      <div>
+        <div class="cs-num">Case Study 02 · AI-Assisted Diagnostics</div>
+        <h2 class="cs-title">Plant Disease Detection</h2>
+        <p class="cs-tagline">Authenticated image upload workflow with external AI inference, per-user scan history, and production deployment tooling.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;align-items:flex-end;">
+        <div class="cs-badges">
+          <span class="badge badge-purple">Laravel 11</span>
+          <span class="badge badge-green">Plant.id API</span>
+          <span class="badge badge-blue">Guzzle</span>
+          <span class="badge badge-orange">Hugging Face</span>
+        </div>
+        <a href="https://github.com/abdullah2323442/Plant-Disease-Detection" target="_blank" rel="noopener" class="repo-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          View Repository
+        </a>
+      </div>
+    </div>
+
+    <div class="cs-metrics">
+      <div class="cs-metric"><div class="metric-val">2</div><div class="metric-label">External AI APIs integrated</div></div>
+      <div class="cs-metric"><div class="metric-val">5</div><div class="metric-label">ScanController actions</div></div>
+      <div class="cs-metric"><div class="metric-val">100%</div><div class="metric-label">User ownership scoping</div></div>
+      <div class="cs-metric"><div class="metric-val">JSON</div><div class="metric-label">Diagnosis cast on Scan model</div></div>
+      <div class="cs-metric"><div class="metric-val">✓</div><div class="metric-label">Deploy scripts with health checks</div></div>
+    </div>
+
+    <div class="cs-section-title">System Overview</div>
+    <div class="callout callout-info">
+      <span class="callout-icon">ℹ</span>
+      <span>This system is an <strong>API-orchestrated inference application</strong> — not a custom-trained ML model. The <code>PlantIdClient</code> service sends base64-encoded images to the Plant.id API and parses the structured response. Treatment enrichment uses a Hugging Face endpoint. Claims of "AI integration" accurately describe this architecture.</span>
+    </div>
+
+    <div class="cs-section-title">Architecture Map</div>
+    <div class="cs-two-col">
+      <div class="card">
+        <div class="card-label">Request / Controller Layer</div>
+        <div class="path-list">
+          <div class="path-item"><span class="path-key">index</span><span class="path-val">paginated scan history for authenticated user</span></div>
+          <div class="path-item"><span class="path-key">create</span><span class="path-val">upload form with drag-and-drop validation UI</span></div>
+          <div class="path-item"><span class="path-key">store</span><span class="path-val">file validation → storage write → PlantIdClient → DB persist</span></div>
+          <div class="path-item"><span class="path-key">show</span><span class="path-val">read scan + ownership check + render diagnosis breakdown</span></div>
+          <div class="path-item"><span class="path-key">destroy</span><span class="path-val">ownership guard → file deletion → DB deletion</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Service Layer</div>
+        <div class="path-list">
+          <div class="path-item"><span class="path-key">PlantIdClient</span><span class="path-val">reads file, base64 encodes, POSTs to Plant.id, parses JSON response with disease classes + confidence</span></div>
+          <div class="path-item"><span class="path-key">TreatmentSuggestionService</span><span class="path-val">enriches diagnosis with treatment/prevention text via Hugging Face inference endpoint</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Data Layer</div>
+        <div class="path-list">
+          <div class="path-item"><span class="path-key">Scan model</span><span class="path-val">diagnosis cast to array, image_url accessor on storage path, belongsTo User</span></div>
+          <div class="path-item"><span class="path-key">scans migration</span><span class="path-val">status, probability, diagnosis (JSON col), image_path, indexed on user_id</span></div>
+          <div class="path-item"><span class="path-key">Storage disk</span><span class="path-val">public disk, storage/app/public/scans/, artisan storage:link</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Routes &amp; Auth</div>
+        <div class="path-list">
+          <div class="path-item"><span class="path-key">dashboard</span><span class="path-val">protected, shows summary stats</span></div>
+          <div class="path-item"><span class="path-key">scans.*</span><span class="path-val">resource group behind auth middleware</span></div>
+          <div class="path-item"><span class="path-key">chatbot</span><span class="path-val">POST endpoint for conversational enrichment</span></div>
+          <div class="path-item"><span class="path-key">auth routes</span><span class="path-val">Breeze-style include file</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-section-title">Scan Lifecycle Flow</div>
+    <div class="flow-block">
+      <div class="flow-row" style="flex-wrap:wrap; gap:0.25rem; row-gap:0.75rem; align-items:center;">
+        <div class="flow-step"><div class="flow-box flow-box-purple">User uploads<br/>leaf image</div><div class="flow-sub">POST /scans</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-purple">File validated +<br/>written to disk</div><div class="flow-sub">ScanController@store</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-blue">PlantIdClient<br/>base64 + API call</div><div class="flow-sub">Plant.id API</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-green">TreatmentService<br/>enrichment call</div><div class="flow-sub">Hugging Face</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-orange">Scan persisted<br/>to DB (JSON col)</div><div class="flow-sub">Eloquent create</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-purple">Result rendered<br/>to user</div><div class="flow-sub">GET /scans/{id}</div></div>
+      </div>
+    </div>
+
+    <div class="cs-section-title">Features Delivered</div>
+    <div class="cs-three-col">
+      <div class="card">
+        <div class="card-label">Diagnostics</div>
+        <div class="feat-list">
+          <div class="feat-item"><div class="feat-dot green"></div>Disease classification with confidence scores</div>
+          <div class="feat-item"><div class="feat-dot green"></div>Similar image references from Plant.id</div>
+          <div class="feat-item"><div class="feat-dot green"></div>Treatment and prevention guidance</div>
+          <div class="feat-item"><div class="feat-dot green"></div>Chatbot-driven conversational follow-up</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">User Experience</div>
+        <div class="feat-list">
+          <div class="feat-item"><div class="feat-dot"></div>Drag-and-drop image upload with validation</div>
+          <div class="feat-item"><div class="feat-dot"></div>Private scan history with pagination</div>
+          <div class="feat-item"><div class="feat-dot"></div>Scan deletion with file and DB cleanup</div>
+          <div class="feat-item"><div class="feat-dot"></div>Status-driven result states (pending/done/failed)</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Operations</div>
+        <div class="feat-list">
+          <div class="feat-item"><div class="feat-dot blue"></div>deploy.sh: composer install --no-dev</div>
+          <div class="feat-item"><div class="feat-dot blue"></div>Cache warmup: config/route/view cache</div>
+          <div class="feat-item"><div class="feat-dot blue"></div>Queue restart on deploy</div>
+          <div class="feat-item"><div class="feat-dot blue"></div>Health check endpoint references</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-section-title">Full Stack</div>
+    <div class="stack-row">
+      <span class="stack-chip">PHP 8.2</span><span class="stack-chip">Laravel 11</span><span class="stack-chip">Breeze Auth</span>
+      <span class="stack-chip">Guzzle HTTP</span><span class="stack-chip">Plant.id API</span><span class="stack-chip">Hugging Face API</span>
+      <span class="stack-chip">Alpine.js</span><span class="stack-chip">Tailwind CSS</span><span class="stack-chip">Vite</span>
+      <span class="stack-chip">MySQL / SQLite</span><span class="stack-chip">Laravel Storage</span><span class="stack-chip">Eloquent JSON casting</span>
+    </div>
+
+    <div class="cs-section-title">Engineering Impact</div>
+    <div class="impact-list">
+      <div class="impact-item"><span class="impact-num">01</span>Abstracted all external inference complexity into <code>PlantIdClient</code> — the controller calls one method and receives a parsed result object, making the AI layer entirely swappable.</div>
+      <div class="impact-item"><span class="impact-num">02</span>Every mutating action on a scan (show, destroy) includes explicit ownership verification — authentication alone isn't sufficient, ID-based access is always checked.</div>
+      <div class="impact-item"><span class="impact-num">03</span>Diagnosis payload is stored as a JSON column with Eloquent casting, allowing flexible access to nested inference data without rigid schema migrations per API version.</div>
+      <div class="impact-item"><span class="impact-num">04</span>Deployment automation covers the full production lifecycle: dependency installation, asset compilation, cache warming, queue restart, and health verification.</div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════════════════
+       CASE STUDY 3 — THESIS MANAGEMENT
+  ══════════════════════════════════════════════════ -->
+  <section class="case-study fade-up">
+    <div class="cs-header">
+      <div>
+        <div class="cs-num">Case Study 03 · Academic SaaS Platform</div>
+        <h2 class="cs-title">Thesis Management System</h2>
+        <p class="cs-tagline">Multi-role academic operations platform with 6 user archetypes, external API sync, supervisor assignment logic, and full report lifecycle management.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;align-items:flex-end;">
+        <div class="cs-badges">
+          <span class="badge badge-purple">Laravel</span>
+          <span class="badge badge-orange">PHP 8.2+</span>
+          <span class="badge badge-green">Multi-Role RBAC</span>
+          <span class="badge badge-blue">Excel I/O</span>
+          <span class="badge badge-slate">University APIs</span>
+        </div>
+        <a href="https://github.com/abdullah2323442/thesisrepo-backup" target="_blank" rel="noopener" class="repo-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          View Repository
+        </a>
+      </div>
+    </div>
+
+    <div class="cs-metrics">
+      <div class="cs-metric"><div class="metric-val">6</div><div class="metric-label">Distinct user role archetypes</div></div>
+      <div class="cs-metric"><div class="metric-val">7+</div><div class="metric-label">Controller namespaces by role</div></div>
+      <div class="cs-metric"><div class="metric-val">3</div><div class="metric-label">Service-layer integrations</div></div>
+      <div class="cs-metric"><div class="metric-val">RT</div><div class="metric-label">Throttled external API routes</div></div>
+      <div class="cs-metric"><div class="metric-val">PDF</div><div class="metric-label">Report annotation + download</div></div>
+    </div>
+
+    <div class="cs-section-title">System Overview</div>
+    <div class="callout callout-warning">
+      <span class="callout-icon">⚡</span>
+      <span>This is the largest and most complex of the three systems. It operates as a <strong>structured monolith with clear service layer boundaries</strong> — not microservices. The complexity is managed through role-namespaced controllers, explicit middleware, and segregated route groups rather than architectural distribution.</span>
+    </div>
+
+    <div class="cs-section-title">Role Architecture</div>
+    <div class="cs-three-col">
+      <div class="card">
+        <div class="card-label">Admin</div>
+        <div class="feat-list">
+          <div class="feat-item"><div class="feat-dot orange"></div>Full system access and configuration</div>
+          <div class="feat-item"><div class="feat-dot orange"></div>User account provisioning and role assignment</div>
+          <div class="feat-item"><div class="feat-dot orange"></div>Group and batch management</div>
+          <div class="feat-item"><div class="feat-dot orange"></div>System-wide reporting and export</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Advisor</div>
+        <div class="feat-list">
+          <div class="feat-item"><div class="feat-dot"></div>Advisory operations and group oversight</div>
+          <div class="feat-item"><div class="feat-dot"></div>Supervisor coordination workflows</div>
+          <div class="feat-item"><div class="feat-dot"></div>Report review and annotation access</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Supervisor / Co-Supervisor</div>
+        <div class="feat-list">
+          <div class="feat-item"><div class="feat-dot green"></div>Student group management</div>
+          <div class="feat-item"><div class="feat-dot green"></div>Report review, feedback, and annotation</div>
+          <div class="feat-item"><div class="feat-dot green"></div>Meeting scheduling and attendance records</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Student</div>
+        <div class="feat-list">
+          <div class="feat-item"><div class="feat-dot blue"></div>Report submission across lifecycle stages</div>
+          <div class="feat-item"><div class="feat-dot blue"></div>View supervisor feedback and annotations</div>
+          <div class="feat-item"><div class="feat-dot blue"></div>Meeting attendance and notifications</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Teacher / Panel Member</div>
+        <div class="feat-list">
+          <div class="feat-item"><div class="feat-dot"></div>Panel evaluation workflows</div>
+          <div class="feat-item"><div class="feat-dot"></div>Performance monitoring endpoints</div>
+          <div class="feat-item"><div class="feat-dot"></div>Scoped to assessment view, not admin</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Middleware Gates</div>
+        <div class="path-list" style="gap:0.5rem;">
+          <div class="path-item"><span class="path-key">admin</span><span class="path-val">full system access guard</span></div>
+          <div class="path-item"><span class="path-key">teacher</span><span class="path-val">academic operations scope</span></div>
+          <div class="path-item"><span class="path-key">student</span><span class="path-val">submission + history only</span></div>
+          <div class="path-item"><span class="path-key">advisor</span><span class="path-val">advisory and group scope</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-section-title">Service Layer &amp; Integrations</div>
+    <div class="cs-two-col">
+      <div class="card">
+        <div class="card-label">Service Classes</div>
+        <div class="path-list">
+          <div class="path-item"><span class="path-key">StudentApiService</span><span class="path-val">pulls student records from university REST API, normalizes to Laravel user schema</span></div>
+          <div class="path-item"><span class="path-key">SupervisorApiService</span><span class="path-val">syncs supervisor/teacher data from external identity system</span></div>
+          <div class="path-item"><span class="path-key">SupervisorAssignmentService</span><span class="path-val">two modes: manual admin assignment, and lottery-based algorithmic distribution with configurable constraints</span></div>
+          <div class="path-item"><span class="path-key">PerformanceService</span><span class="path-val">computes and exposes performance metrics per role scope</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Route &amp; Config Architecture</div>
+        <div class="path-list">
+          <div class="path-item"><span class="path-key">web.php</span><span class="path-val">role-prefixed groups with middleware gates + throttle for external API-hitting routes</span></div>
+          <div class="path-item"><span class="path-key">api prefix</span><span class="path-val">notification and performance JSON endpoints</span></div>
+          <div class="path-item"><span class="path-key">external_api.php</span><span class="path-val">config file — upstream endpoint URLs, timeout, retry settings</span></div>
+          <div class="path-item"><span class="path-key">excel.php</span><span class="path-val">Maatwebsite import/export config for batch data ops</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-section-title">Report Lifecycle Flow</div>
+    <div class="flow-block">
+      <div class="flow-row" style="flex-wrap:wrap; gap:0.25rem; row-gap:0.75rem; align-items:center;">
+        <div class="flow-step"><div class="flow-box flow-box-blue">Student submits<br/>report draft</div><div class="flow-sub">Student controller</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-purple">Status: pending<br/>review</div><div class="flow-sub">DB state change</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-orange">Supervisor reviews<br/>+ annotates PDF</div><div class="flow-sub">Supervisor controller</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-green">Feedback visible<br/>to student</div><div class="flow-sub">Student dashboard</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-blue">Revision re-submitted<br/>or approved</div><div class="flow-sub">Lifecycle closes</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><div class="flow-box flow-box-purple">PDF download<br/>artifact available</div><div class="flow-sub">Storage link</div></div>
+      </div>
+    </div>
+
+    <div class="cs-section-title">Full Stack</div>
+    <div class="stack-row">
+      <span class="stack-chip">PHP 8.2+</span><span class="stack-chip">Laravel 11/12</span><span class="stack-chip">Blade</span>
+      <span class="stack-chip">Tailwind CSS</span><span class="stack-chip">Alpine.js</span><span class="stack-chip">Vite</span>
+      <span class="stack-chip">Maatwebsite Excel</span><span class="stack-chip">External University APIs</span>
+      <span class="stack-chip">MySQL / PostgreSQL</span><span class="stack-chip">Laravel Scheduler</span><span class="stack-chip">Queue Workers</span>
+    </div>
+
+    <div class="cs-section-title">Engineering Impact</div>
+    <div class="impact-list">
+      <div class="impact-item"><span class="impact-num">01</span>Role-namespaced controllers prevent cross-role routing contamination — each archetype's controllers live in their own namespace and are unreachable by unauthorized route groups.</div>
+      <div class="impact-item"><span class="impact-num">02</span><code>SupervisorAssignmentService</code> implements two-mode allocation (manual preference override + constrained lottery) making assignment logic testable in isolation from the HTTP layer.</div>
+      <div class="impact-item"><span class="impact-num">03</span>External API routes are protected by explicit throttling in route definitions — rate limits are declared at the infrastructure level, not buried inside service code.</div>
+      <div class="impact-item"><span class="impact-num">04</span>Report lifecycle is tracked as a first-class DB state machine — each stage transition produces an auditable record enabling historical reporting across all 6 roles.</div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">
+      <strong>MD Abdullah Jobayer</strong> — Case Studies · Repository-level Analysis<br/>
+      © 2026 · No metrics inflated — scope documented precisely.
+    </div>
+    <div class="footer-right">
+      <a href="./index.html">Home</a>
+      <a href="./thankyouportfolio.html">Contact</a>
+      <a href="https://github.com/abdullah2323442" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.05 });
+    document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+  </script>
 </body>
 </html>
