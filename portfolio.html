@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Case Studies — Abdullah Jobayer</title>
+  <meta name="description" content="In-depth technical case studies of three production Laravel applications: InkByte blogging platform, Plant Disease Detection system, and Thesis Management portal." />
+  <meta name="theme-color" content="#030712" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Case Studies — Abdullah Jobayer" />
+  <meta property="og:description" content="Architecture-first case studies of three production Laravel systems with detailed code analysis." />
+  <meta property="og:url" content="https://abdullah2323442.github.io/portfolio/portfolio.html" />
+  <link rel="canonical" href="https://abdullah2323442.github.io/portfolio/portfolio.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -529,19 +536,97 @@
       footer { padding: 1.5rem 1.25rem; }
       .cs-metrics { flex-direction: column; gap: 0; }
     }
+
+    /* ── SKIP LINK ── */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 0;
+      background: var(--accent);
+      color: #fff;
+      padding: 0.6rem 1.2rem;
+      z-index: 200;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 0 0 8px 0;
+      transition: top 0.2s;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* ── HAMBURGER ── */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.5rem;
+      z-index: 101;
+    }
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.active span:nth-child(2) { opacity: 0; }
+    .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    @media (max-width: 768px) {
+      .hamburger { display: flex; }
+      .nav-links {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        background: rgba(3,7,18,0.97);
+        backdrop-filter: blur(20px) saturate(1.8);
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        transform: translateY(-120%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
+      }
+      .nav-links.open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: all;
+      }
+      .nav-links li a {
+        display: block;
+        padding: 0.75rem 0.5rem;
+        font-size: 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-links li:last-child a { border-bottom: none; }
+    }
   </style>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- NAV -->
   <nav>
-    <a href="./index.html" class="nav-logo">aj<span>.</span>dev</a>
+    <a href="./index.html" class="nav-logo" aria-label="Home">aj<span>.</span>dev</a>
+    <button class="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
     <ul class="nav-links">
       <li><a href="./index.html">Home</a></li>
       <li><a href="./portfolio.html" class="active">Case Studies</a></li>
       <li><a href="./thankyouportfolio.html">Contact</a></li>
     </ul>
   </nav>
+
+  <main id="main-content">
 
   <!-- PAGE HEADER -->
   <div class="page-header">
@@ -1000,6 +1085,8 @@
     </div>
   </section>
 
+  </main>
+
   <!-- FOOTER -->
   <footer>
     <div class="footer-left">
@@ -1018,6 +1105,22 @@
       entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
     }, { threshold: 0.05 });
     document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+    // Hamburger toggle
+    const hamburger = document.querySelector('.hamburger');
+    const navMenu = document.querySelector('.nav-links');
+    hamburger.addEventListener('click', () => {
+      const isOpen = navMenu.classList.toggle('open');
+      hamburger.classList.toggle('active');
+      hamburger.setAttribute('aria-expanded', isOpen);
+    });
+    navMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('open');
+        hamburger.classList.remove('active');
+        hamburger.setAttribute('aria-expanded', 'false');
+      });
+    });
   </script>
 </body>
 </html>

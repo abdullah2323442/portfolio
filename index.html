@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Abdullah Jobayer — Software Engineer</title>
+  <meta name="description" content="Abdullah Jobayer — Backend-focused software engineer specializing in Laravel, PHP, API integrations, and production-grade web applications. Based in Chattogram, Bangladesh." />
+  <meta name="theme-color" content="#030712" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Abdullah Jobayer — Software Engineer" />
+  <meta property="og:description" content="Backend-focused software engineer specializing in Laravel, PHP, API integrations, and production-grade web applications." />
+  <meta property="og:url" content="https://abdullah2323442.github.io/portfolio/" />
+  <link rel="canonical" href="https://abdullah2323442.github.io/portfolio/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -669,22 +676,101 @@
       .project-card { padding: 1.5rem; }
       .arch-items { grid-template-columns: 1fr; }
     }
+
+    /* ─── SKIP LINK ─── */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 0;
+      background: var(--accent);
+      color: #fff;
+      padding: 0.6rem 1.2rem;
+      z-index: 200;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 0 0 8px 0;
+      transition: top 0.2s;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* ─── HAMBURGER ─── */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.5rem;
+      z-index: 101;
+    }
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.active span:nth-child(2) { opacity: 0; }
+    .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    @media (max-width: 768px) {
+      .hamburger { display: flex; }
+      .nav-links {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        background: rgba(3,7,18,0.97);
+        backdrop-filter: blur(20px) saturate(1.8);
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        transform: translateY(-120%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
+      }
+      .nav-links.open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: all;
+      }
+      .nav-links li a {
+        display: block;
+        padding: 0.75rem 0.5rem;
+        font-size: 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-links li:last-child a { border-bottom: none; }
+      .nav-badge { display: none; }
+    }
   </style>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- NAV -->
   <nav>
-    <a href="#" class="nav-logo">aj<span>.</span>dev</a>
+    <a href="./index.html" class="nav-logo" aria-label="Home">aj<span>.</span>dev</a>
+    <button class="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
     <ul class="nav-links">
       <li><a href="#about">About</a></li>
       <li><a href="#skills">Skills</a></li>
       <li><a href="#projects">Projects</a></li>
       <li><a href="./portfolio.html">Case Studies</a></li>
-      <li><a href="#contact">Contact</a></li>
+      <li><a href="./thankyouportfolio.html">Contact</a></li>
     </ul>
     <span class="nav-badge">Open to work</span>
   </nav>
+
+  <main id="main-content">
 
   <!-- HERO -->
   <section id="hero">
@@ -982,15 +1068,15 @@
     <p class="sec-body">Available for freelance, contract, and long-term backend engineering roles. Response within 24 hours.</p>
 
     <div class="contact-grid fade-up" style="margin-top:2.5rem;">
-      <a href="mailto:abdullahjobayernavid@gmail.com" class="contact-card">
-        <div class="contact-icon">✉</div>
+      <a href="mailto:abdullahjobayernavid@gmail.com" class="contact-card" aria-label="Email abdullahjobayernavid@gmail.com">
+        <div class="contact-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
         <div>
           <div class="contact-label">Email</div>
           <div class="contact-val">abdullahjobayernavid@gmail.com</div>
         </div>
       </a>
-      <a href="tel:+8801537474560" class="contact-card">
-        <div class="contact-icon">📞</div>
+      <a href="tel:+8801537474560" class="contact-card" aria-label="Call +880 1537 474 560">
+        <div class="contact-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
         <div>
           <div class="contact-label">Phone</div>
           <div class="contact-val">+880 1537 474 560</div>
@@ -1006,7 +1092,7 @@
         </div>
       </a>
       <div class="contact-card" style="cursor:default;">
-        <div class="contact-icon">📍</div>
+        <div class="contact-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
         <div>
           <div class="contact-label">Location</div>
           <div class="contact-val">Chattogram, Bangladesh</div>
@@ -1014,6 +1100,8 @@
       </div>
     </div>
   </section>
+
+  </main>
 
   <!-- FOOTER -->
   <footer>
@@ -1024,6 +1112,7 @@
     <div class="footer-right">
       <a href="#hero">Top ↑</a>
       <a href="./portfolio.html">Case Studies</a>
+      <a href="./thankyouportfolio.html">Contact</a>
       <a href="https://github.com/abdullah2323442" target="_blank" rel="noopener">GitHub</a>
     </div>
   </footer>
@@ -1050,6 +1139,23 @@
       });
     }, { threshold: 0.4 });
     sections.forEach(s => ioNav.observe(s));
+
+    // Hamburger toggle
+    const hamburger = document.querySelector('.hamburger');
+    const navMenu = document.querySelector('.nav-links');
+    hamburger.addEventListener('click', () => {
+      const isOpen = navMenu.classList.toggle('open');
+      hamburger.classList.toggle('active');
+      hamburger.setAttribute('aria-expanded', isOpen);
+    });
+    // Close menu on link click
+    navMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('open');
+        hamburger.classList.remove('active');
+        hamburger.setAttribute('aria-expanded', 'false');
+      });
+    });
   </script>
 </body>
 </html>

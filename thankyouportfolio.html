@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Contact — Abdullah Jobayer</title>
+  <meta name="description" content="Get in touch with Abdullah Jobayer — Laravel backend engineer available for freelance, contract, and remote work. Based in Chattogram, Bangladesh." />
+  <meta name="theme-color" content="#030712" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Contact — Abdullah Jobayer" />
+  <meta property="og:description" content="Laravel backend engineer available for freelance, contract, and remote work." />
+  <meta property="og:url" content="https://abdullah2323442.github.io/portfolio/thankyouportfolio.html" />
+  <link rel="canonical" href="https://abdullah2323442.github.io/portfolio/thankyouportfolio.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -73,19 +80,41 @@
     .fade-up { opacity:0; transform:translateY(22px); transition:opacity 0.5s ease,transform 0.5s ease; }
     .fade-up.visible { opacity:1; transform:none; }
     @media(max-width:640px){.page-header,.content-section{padding-left:1.25rem;padding-right:1.25rem;} nav{padding:0 1.25rem;} footer{padding:1.5rem 1.25rem;} .avail-card{flex-direction:column;gap:1rem;}}
+    /* skip link */
+    .skip-link{position:absolute;top:-100%;left:0;background:var(--accent);color:#fff;padding:0.6rem 1.2rem;z-index:200;font-size:0.85rem;font-weight:600;text-decoration:none;border-radius:0 0 8px 0;transition:top 0.2s;}
+    .skip-link:focus{top:0;}
+    /* hamburger */
+    .hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:0.5rem;z-index:101;}
+    .hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:transform 0.3s,opacity 0.3s;}
+    .hamburger.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px);}
+    .hamburger.active span:nth-child(2){opacity:0;}
+    .hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px);}
+    @media(max-width:768px){
+      .hamburger{display:flex;}
+      .nav-links{position:fixed;top:60px;left:0;right:0;flex-direction:column;align-items:stretch;background:rgba(3,7,18,0.97);backdrop-filter:blur(20px) saturate(1.8);padding:1rem 1.5rem;border-bottom:1px solid var(--border);transform:translateY(-120%);opacity:0;pointer-events:none;transition:transform 0.35s cubic-bezier(0.4,0,0.2,1),opacity 0.3s;}
+      .nav-links.open{transform:translateY(0);opacity:1;pointer-events:all;}
+      .nav-links li a{display:block;padding:0.75rem 0.5rem;font-size:0.9rem;border-bottom:1px solid var(--border);}
+      .nav-links li:last-child a{border-bottom:none;}
+    }
   </style>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- NAV -->
   <nav>
-    <a href="./index.html" class="nav-logo">aj<span>.</span>dev</a>
+    <a href="./index.html" class="nav-logo" aria-label="Home">aj<span>.</span>dev</a>
+    <button class="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
     <ul class="nav-links">
       <li><a href="./index.html">Home</a></li>
       <li><a href="./portfolio.html">Case Studies</a></li>
       <li><a href="./thankyouportfolio.html" class="active">Contact</a></li>
     </ul>
   </nav>
+
+  <main id="main-content">
 
   <!-- PAGE HEADER -->
   <div class="page-header fade-up">
@@ -180,63 +209,8 @@
       </a>
     </div>
   </div>
-  <!--REMOVED
-        <section class="grid lg:grid-cols-2 gap-8 items-stretch">
-            <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-7 md:p-9">
-                <p class="text-brand-100 text-sm uppercase tracking-wide font-semibold">Let’s Build Something Strong</p>
-                <h1 class="mt-3 text-4xl md:text-5xl font-black leading-tight">Open to engineering collaborations and product delivery work.</h1>
-                <p class="mt-5 text-slate-300 leading-relaxed">
-                    If you need a Laravel engineer to build, stabilize, or scale software with clean architecture and integration discipline, I am available for freelance, contract, and long-term opportunities.
-                </p>
 
-                <div class="mt-8 space-y-4 text-sm">
-                    <div class="rounded-xl border border-slate-800 p-4">
-                        <p class="font-semibold">Primary Expertise</p>
-                        <p class="mt-2 text-slate-300">Laravel application architecture, role-based systems, API integrations, workflow-heavy product modules.</p>
-                    </div>
-                    <div class="rounded-xl border border-slate-800 p-4">
-                        <p class="font-semibold">Project Types</p>
-                        <p class="mt-2 text-slate-300">SaaS dashboards, admin backoffices, educational systems, and data-integrated web platforms.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-7 md:p-9">
-                <h2 class="text-2xl font-bold">Contact Information</h2>
-                <div class="mt-6 space-y-4 text-sm">
-                    <div class="rounded-xl border border-slate-800 p-4">
-                        <p class="text-slate-400">Email</p>
-                        <a href="mailto:abdullahjobayernavid@gmail.com" class="mt-1 inline-block text-brand-100 hover:text-white">abdullahjobayernavid@gmail.com</a>
-                    </div>
-                    <div class="rounded-xl border border-slate-800 p-4">
-                        <p class="text-slate-400">Phone</p>
-                        <a href="tel:+8801537474560" class="mt-1 inline-block text-brand-100 hover:text-white">+880 1537 474560</a>
-                    </div>
-                    <div class="rounded-xl border border-slate-800 p-4">
-                        <p class="text-slate-400">GitHub</p>
-                        <a href="https://github.com/abdullah2323442" target="_blank" class="mt-1 inline-block text-brand-100 hover:text-white">github.com/abdullah2323442</a>
-                    </div>
-                    <div class="rounded-xl border border-slate-800 p-4">
-                        <p class="text-slate-400">Location</p>
-                        <p class="mt-1 text-slate-200">Chattogram, Bangladesh</p>
-                    </div>
-                </div>
-
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="./portfolio.html" class="px-5 py-3 rounded-lg bg-brand-600 hover:bg-brand-500 transition font-semibold">Review Project Details</a>
-                    <a href="./index.html" class="px-5 py-3 rounded-lg border border-slate-700 hover:border-slate-500 transition font-semibold">Back to Home</a>
-                </div>
-            </div>
-        </section>
-
-        <section class="mt-8 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 to-slate-950 p-7 md:p-9">
-            <h2 class="text-2xl font-bold">Thank You</h2>
-            <p class="mt-4 text-slate-300 leading-relaxed max-w-4xl">
-                Thank you for reviewing this portfolio. The project content is grounded in repository architecture and implementation details, with transparent wording around scope and technical ownership.
-            </p>
-        </section>
-REMOVED-->
-
+  </main>
 
   <!-- FOOTER -->
   <footer>
@@ -256,6 +230,22 @@ REMOVED-->
       entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
     }, { threshold: 0.05 });
     document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+    // Hamburger toggle
+    const hamburger = document.querySelector('.hamburger');
+    const navMenu = document.querySelector('.nav-links');
+    hamburger.addEventListener('click', () => {
+      const isOpen = navMenu.classList.toggle('open');
+      hamburger.classList.toggle('active');
+      hamburger.setAttribute('aria-expanded', isOpen);
+    });
+    navMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('open');
+        hamburger.classList.remove('active');
+        hamburger.setAttribute('aria-expanded', 'false');
+      });
+    });
   </script>
 
 </body>
