@@ -96,15 +96,94 @@
     .contact-label { font-size: var(--text-xs); font-weight: var(--weight-semi); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted2); font-family: var(--mono); }
     .contact-val { font-size: var(--text-sm); font-weight: var(--weight-semi); color: var(--text); margin-top: var(--space-1); }
 
-    /* Responsive */
+    /* ─── Hero entrance cascade ─── */
+    .hero-eyebrow, .hero-sub, .hero-actions {
+      opacity: 0; transform: translateY(20px);
+      animation: hero-in 0.65s ease forwards;
+    }
+    .hero-eyebrow  { animation-delay: 0.1s; }
+    .hero-sub      { animation-delay: 2.2s; }
+    .hero-actions   { animation-delay: 2.4s; }
+    @keyframes hero-in { to { opacity: 1; transform: none; } }
+
+    /* ─── Typing cursor for h1 ─── */
+    #hero-title { min-height: 1.05em; }
+    .type-cursor {
+      display: inline-block; width: 3px; height: 0.85em; background: var(--accent);
+      vertical-align: baseline; margin-left: 3px; border-radius: 1px;
+      animation: type-blink 0.7s step-end infinite;
+    }
+    @keyframes type-blink { 50% { opacity: 0; } }
+    .type-cursor.done { animation: type-blink 0.7s step-end 3; opacity: 0; animation-fill-mode: forwards; }
+
+    /* ─── Terminal typing cursor ─── */
+    .hero-visual-code .term-cursor {
+      display: inline-block; width: 8px; height: 1.15em; background: var(--accent); vertical-align: text-bottom;
+      animation: blink 0.7s step-end infinite; margin-left: 1px; border-radius: 1px;
+    }
+    .hero-visual-code .term-cursor.done { animation: blink 0.7s step-end 3; opacity: 0; animation-fill-mode: forwards; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ─── Stat items hover ─── */
+    .stat-item { transition: transform 0.2s; cursor: default; }
+    .stat-item:hover { transform: translateY(-2px); }
+    .stat-item .num { transition: color 0.3s; }
+    .stat-item:hover .num { color: var(--accent); }
+
+    /* ─── Skill tag hover ─── */
+    .tag { transition: transform 0.15s, box-shadow 0.15s, border-color 0.2s; }
+    .tag:hover { transform: translateY(-1px); }
+    .tag-purple:hover { box-shadow: 0 3px 12px rgba(167,139,250,0.2); }
+    .tag-blue:hover   { box-shadow: 0 3px 12px rgba(96,165,250,0.2); }
+    .tag-green:hover  { box-shadow: 0 3px 12px rgba(52,211,153,0.2); }
+    .tag-orange:hover { box-shadow: 0 3px 12px rgba(251,191,36,0.2); }
+    .tag-pink:hover   { box-shadow: 0 3px 12px rgba(244,114,182,0.2); }
+    .tag-slate:hover  { box-shadow: 0 3px 12px rgba(148,163,184,0.12); }
+
+    /* ─── Stack pill hover ─── */
+    .stack-pill { transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.15s; cursor: default; }
+    .stack-pill:hover { color: var(--text); border-color: rgba(139,92,246,0.35); background: rgba(139,92,246,0.08); transform: translateY(-1px); }
+
+    /* ─── About block hover ─── */
+    .about-block { transition: border-color 0.3s, box-shadow 0.3s, transform 0.25s; }
+    .about-block:hover { border-color: rgba(139,92,246,0.25); box-shadow: 0 8px 30px rgba(139,92,246,0.06); transform: translateY(-2px); }
+
+    /* ─── Contact card glow ─── */
+    .contact-card:hover { box-shadow: 0 6px 24px rgba(139,92,246,0.1); }
+    .contact-card:hover .contact-icon { background: rgba(139,92,246,0.18); border-color: rgba(139,92,246,0.35); }
+
+    /* ─── Arch-item arrow ─── */
+    .arch-item::before { transition: transform 0.2s, color 0.2s; }
+    .arch-item:hover::before { transform: translateX(3px); color: #a78bfa; }
+
+    /* ─── Section label underline sweep ─── */
+    .sec-label { position: relative; padding-bottom: var(--space-2); }
+    .sec-label::after {
+      content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px;
+      background: linear-gradient(90deg, var(--accent), transparent); transition: width 0.6s ease;
+    }
+    .sec-label.visible::after { width: 100%; }
+
+    /* ─── Smooth scroll ─── */
+    html { scroll-behavior: smooth; }
+
+    /* ─── Responsive ─── */
     @media (max-width: 768px) {
       section { padding: var(--space-16) var(--space-5); }
       .project-card { padding: var(--space-6); }
       .arch-items { grid-template-columns: 1fr; }
     }
+
+    /* ─── Accessibility ─── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      html { scroll-behavior: auto; }
+    }
   </style>
 </head>
 <body>
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- NAV -->
@@ -126,10 +205,7 @@
   <!-- HERO -->
   <section id="hero">
     <div class="hero-eyebrow">Backend Engineer · Laravel · PHP</div>
-    <h1>
-      Building software<br />
-      <span class="gradient-text">that actually ships.</span>
-    </h1>
+    <h1 id="hero-title" aria-label="Building software that actually ships."></h1>
     <p class="hero-sub">
       I'm <strong>Abdullah Jobayer</strong> — a backend-focused engineer from Chattogram, Bangladesh.
       I design and deliver Laravel monoliths with clean service boundaries, role-based authorization,
@@ -154,15 +230,7 @@
         <div class="hero-visual-dot"></div>
         <span class="hero-visual-title">~ / portfolio</span>
       </div>
-      <div class="hero-visual-code">
-        <span class="cm">// What I build</span><br/>
-        <span class="kw">class</span> <span class="fn">Portfolio</span> <span class="kw">extends</span> <span class="fn">Engineer</span><br/>
-        {<br/>
-        &nbsp;&nbsp;<span class="kw">protected</span> $stack = [<span class="str">'Laravel'</span>, <span class="str">'PHP 8'</span>, <span class="str">'MySQL'</span>];<br/>
-        &nbsp;&nbsp;<span class="kw">protected</span> $shipped = <span class="vnum">3</span>; <span class="cm">// production repos</span><br/>
-        &nbsp;&nbsp;<span class="kw">protected</span> $approach = <span class="str">'Architecture-first'</span>;<br/>
-        }
-      </div>
+      <div class="hero-visual-code" id="term-code" aria-label="Code snippet showing portfolio class definition"></div>
     </div>
 
     <div class="stats-row">
@@ -485,18 +553,193 @@
   </footer>
 
   <script>
-    // Scroll fade-in
-    const observer = new IntersectionObserver((entries) => {
+    /* ─── 1. Scroll fade-up (sections) ─── */
+    const mainObs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); mainObs.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.fade-up').forEach(el => mainObs.observe(el));
+
+    /* ─── 2. Section label underline sweep ─── */
+    const labelObs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); labelObs.unobserve(e.target); } });
+    }, { threshold: 0.3 });
+    document.querySelectorAll('.sec-label').forEach(el => labelObs.observe(el));
+
+    /* ─── 3. Staggered children reveals ─── */
+    const staggerContainers = document.querySelectorAll('.skill-tags, .stats-row, .about-grid, .contact-grid, .arch-items, .project-stack');
+    staggerContainers.forEach(container => {
+      [...container.children].forEach(child => {
+        child.style.opacity = '0';
+        child.style.transform = 'translateY(12px)';
+        child.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+      });
+    });
+    const staggerObs = new IntersectionObserver(entries => {
       entries.forEach(e => {
-        if (e.isIntersecting) { e.target.classList.add('visible'); }
+        if (e.isIntersecting) {
+          [...e.target.children].forEach((child, i) => {
+            setTimeout(() => { child.style.opacity = '1'; child.style.transform = 'none'; }, i * 60);
+          });
+          staggerObs.unobserve(e.target);
+        }
       });
     }, { threshold: 0.08 });
-    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+    staggerContainers.forEach(el => staggerObs.observe(el));
 
-    // Active nav highlight
+    /* ─── 4. Stat count-up ─── */
+    const countObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        const raw = el.textContent.trim();
+        const num = parseInt(raw);
+        if (isNaN(num) || num <= 0 || num > 999) { countObs.unobserve(el); return; }
+        const suffix = raw.replace(String(num), '');
+        const dur = 600, start = performance.now();
+        const step = (now) => {
+          const p = Math.min((now - start) / dur, 1);
+          el.textContent = Math.round((1 - Math.pow(1 - p, 3)) * num) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        countObs.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.stat-item .num').forEach(el => countObs.observe(el));
+
+    /* ─── 5. Terminal character-by-character typing ─── */
+    (function() {
+      const container = document.getElementById('term-code');
+      if (!container) return;
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Each segment: [text, cssClass or null]
+      const lines = [
+        [['// What I build', 'cm']],
+        [['class', 'kw'], [' ', null], ['Portfolio', 'fn'], [' ', null], ['extends', 'kw'], [' ', null], ['Engineer', 'fn']],
+        [['{', null]],
+        [['  ', null], ['protected', 'kw'], [' $stack = [', null], ["'Laravel'", 'str'], [', ', null], ["'PHP 8'", 'str'], [', ', null], ["'MySQL'", 'str'], ['];', null]],
+        [['  ', null], ['protected', 'kw'], [' $shipped = ', null], ['3', 'vnum'], ['; ', null], ['// production repos', 'cm']],
+        [['  ', null], ['protected', 'kw'], [' $approach = ', null], ["'Architecture-first'", 'str'], [';', null]],
+        [['}', null]]
+      ];
+
+      // Build flat list of chars with their classes
+      const chars = [];
+      lines.forEach((segs, lineIdx) => {
+        segs.forEach(([text, cls]) => {
+          for (const ch of text) chars.push({ ch, cls, line: lineIdx });
+        });
+        chars.push({ ch: '\n', cls: null, line: lineIdx });
+      });
+
+      if (prefersReduced) {
+        // Instant render
+        let html = '';
+        lines.forEach(segs => {
+          segs.forEach(([text, cls]) => {
+            const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/'/g,'&#39;');
+            html += cls ? '<span class="' + cls + '">' + escaped + '</span>' : escaped;
+          });
+          html += '\n';
+        });
+        container.textContent = '';
+        container.innerHTML = html;
+        return;
+      }
+
+      const cursor = document.createElement('span');
+      cursor.className = 'term-cursor';
+      cursor.setAttribute('aria-hidden', 'true');
+      container.appendChild(cursor);
+
+      let idx = 0;
+      const speed = 30;
+      let currentSpan = null;
+      let currentCls = null;
+
+      function typeNext() {
+        if (idx >= chars.length) { cursor.classList.add('done'); return; }
+        const { ch, cls } = chars[idx];
+        idx++;
+        if (ch === '\n') {
+          container.insertBefore(document.createElement('br'), cursor);
+          currentSpan = null; currentCls = null;
+        } else {
+          if (cls !== currentCls) {
+            if (cls) {
+              currentSpan = document.createElement('span');
+              currentSpan.className = cls;
+              container.insertBefore(currentSpan, cursor);
+            } else {
+              currentSpan = null;
+            }
+            currentCls = cls;
+          }
+          const textNode = document.createTextNode(ch);
+          if (currentSpan) { currentSpan.appendChild(textNode); }
+          else { container.insertBefore(textNode, cursor); }
+        }
+        setTimeout(typeNext, speed);
+      }
+
+      // Start after hero visual scrolls into view
+      const termObs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) { setTimeout(typeNext, 300); termObs.unobserve(e.target); }
+        });
+      }, { threshold: 0.2 });
+      termObs.observe(container);
+    })();
+
+    /* ─── 6. Hero h1 typing effect ─── */
+    (function() {
+      const h1 = document.getElementById('hero-title');
+      if (!h1) return;
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        h1.innerHTML = 'Building software<br><span class="gradient-text">that actually ships.</span>';
+        return;
+      }
+      const line1 = 'Building software';
+      const line2 = 'that actually ships.';
+      const cursor = document.createElement('span');
+      cursor.className = 'type-cursor';
+      cursor.setAttribute('aria-hidden', 'true');
+      h1.appendChild(cursor);
+      let i = 0;
+      const speed = 55;
+      function typeLine1() {
+        if (i < line1.length) {
+          h1.insertBefore(document.createTextNode(line1[i]), cursor);
+          i++;
+          setTimeout(typeLine1, speed);
+        } else {
+          h1.insertBefore(document.createElement('br'), cursor);
+          const span = document.createElement('span');
+          span.className = 'gradient-text';
+          h1.insertBefore(span, cursor);
+          i = 0;
+          setTimeout(typeLine2, 200);
+        }
+      }
+      function typeLine2() {
+        const span = h1.querySelector('.gradient-text');
+        if (i < line2.length) {
+          span.textContent += line2[i];
+          i++;
+          setTimeout(typeLine2, speed);
+        } else {
+          cursor.classList.add('done');
+        }
+      }
+      setTimeout(typeLine1, 400);
+    })();
+
+    /* ─── 7. Active nav highlight ─── */
     const sections = document.querySelectorAll('section[id]');
     const navLinks = document.querySelectorAll('.nav-links a');
-    const ioNav = new IntersectionObserver((entries) => {
+    const ioNav = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           navLinks.forEach(l => l.classList.remove('active'));
@@ -507,7 +750,7 @@
     }, { threshold: 0.4 });
     sections.forEach(s => ioNav.observe(s));
 
-    // Hamburger toggle
+    /* ─── Hamburger toggle ─── */
     const hamburger = document.querySelector('.hamburger');
     const navMenu = document.querySelector('.nav-links');
     hamburger.addEventListener('click', () => {
@@ -515,7 +758,6 @@
       hamburger.classList.toggle('active');
       hamburger.setAttribute('aria-expanded', isOpen);
     });
-    // Close menu on link click
     navMenu.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
         navMenu.classList.remove('open');
@@ -523,6 +765,27 @@
         hamburger.setAttribute('aria-expanded', 'false');
       });
     });
+
+    /* ─── Custom cursor ─── */
+    (function() {
+      if (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const dot = document.querySelector('.cursor-dot');
+      const ring = document.querySelector('.cursor-ring');
+      if (!dot || !ring) return;
+      document.documentElement.classList.add('has-custom-cursor');
+      let mx = -100, my = -100, rx = -100, ry = -100;
+      document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.left = mx + 'px'; dot.style.top = my + 'px'; }, { passive: true });
+      (function loop() { rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(loop); })();
+      document.addEventListener('mousedown', () => ring.classList.add('clicking'));
+      document.addEventListener('mouseup', () => ring.classList.remove('clicking'));
+      const hoverEls = 'a, button, .btn-primary, .btn-ghost, .project-card, .contact-card, .badge, .tag, .stack-pill, .stack-chip, .nav-logo, .hamburger, input, textarea, select';
+      document.querySelectorAll(hoverEls).forEach(el => {
+        el.addEventListener('mouseenter', () => ring.classList.add('hovering'));
+        el.addEventListener('mouseleave', () => ring.classList.remove('hovering'));
+      });
+      document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; ring.style.opacity = '0'; });
+      document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; ring.style.opacity = '1'; });
+    })();
   </script>
 </body>
 </html>
