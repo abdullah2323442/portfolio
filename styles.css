@@ -105,44 +105,53 @@ body {
   overflow-x: hidden;
   font-size: var(--text-base);
   font-weight: var(--weight-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── CUSTOM SCROLLBAR ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, var(--accent), var(--accent2)); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* ─── NOISE GRAIN ─── */
+body::after {
+  content: ''; position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.05; pointer-events: none; z-index: 999;
 }
 
 /* ─── MESH BACKGROUND ─── */
-body::before {
+/* ─── MESH BACKGROUND ─── */
+.mesh-bg {
   content: '';
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(ellipse 80% 60% at 20% -10%, rgba(124,58,237,0.18) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 50% at 80% 100%, rgba(59,130,246,0.10) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(16,185,129,0.04) 0%, transparent 70%);
+    radial-gradient(ellipse 80% 60% at var(--mx, 20%) var(--my, -10%), rgba(124,58,237,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 100%, rgba(0, 243, 255, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(255, 0, 255, 0.04) 0%, transparent 70%);
+  filter: blur(80px);
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
+  animation: mesh-float 20s ease-in-out infinite alternate;
+}
+@keyframes mesh-float {
+  0% { transform: scale(1) translate(0, 0); }
+  50% { transform: scale(1.1) translate(20px, -20px); }
+  100% { transform: scale(1) translate(-20px, 20px); }
 }
 
 /* ─── DOT GRID (masked out of content zone) ─── */
-body::after {
-  content: '';
+/* ─── DOT GRID ─── */
+.dot-grid {
   position: fixed;
   inset: 0;
-  background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
   pointer-events: none;
-  z-index: 0;
-  mask-image: linear-gradient(to bottom,
-    rgba(0,0,0,1) 0%,
-    rgba(0,0,0,0.3) 30%,
-    rgba(0,0,0,0.05) 50%,
-    rgba(0,0,0,0.3) 80%,
-    rgba(0,0,0,1) 100%
-  );
-  -webkit-mask-image: linear-gradient(to bottom,
-    rgba(0,0,0,1) 0%,
-    rgba(0,0,0,0.3) 30%,
-    rgba(0,0,0,0.05) 50%,
-    rgba(0,0,0,0.3) 80%,
-    rgba(0,0,0,1) 100%
-  );
+  z-index: -1;
+  opacity: 0.5;
 }
 
 * { position: relative; z-index: var(--z-base); }

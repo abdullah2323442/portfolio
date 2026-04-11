@@ -41,6 +41,29 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    .home-link {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      background: var(--paper);
+      padding: 8px 14px;
+      border: 1px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      z-index: 1000;
+      transition: all 0.1s;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .home-link:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); background: var(--paper-dark); }
+    @media (max-width: 1000px) {
+      .home-link { position: absolute; top: 10px; left: 10px; }
+    }
+
     /* ═══ NEWSPAPER ═══ */
     .newspaper {
       max-width: 980px;
@@ -686,6 +709,7 @@
   </style>
 </head>
 <body>
+  <a href="./index.html" class="home-link">← Home</a>
 
 <div class="newspaper">
 

@@ -17,11 +17,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
   <style>
-    /* ═══ PORTFOLIO PAGE-SPECIFIC STYLES ═══ */
+    :root {
+      --accent: #00f3ff; /* Neon Cyan */
+      --accent2: #ff00ff; /* Neon Magenta */
+    }
+    .scroll-progress { position: fixed; top: 0; left: 0; width: 0%; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); z-index: 1000; transition: width 0.1s ease; }
 
     /* Case Study Layout */
-    .case-study { max-width: var(--max-width); margin: 0 auto; padding: var(--space-20) var(--space-8); border-bottom: 1px solid var(--border); }
-    .case-study:last-of-type { border-bottom: none; }
+    .case-study { max-width: var(--max-width); margin: 0 auto; padding: var(--space-24) var(--space-8); }
+    .case-study:last-of-type { padding-bottom: var(--space-24); }
 
     /* CS Header */
     .cs-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-8); flex-wrap: wrap; margin-bottom: var(--space-12); }
@@ -31,12 +35,22 @@
     .cs-badges { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 
     /* Key Metrics */
-    .cs-metrics { display: flex; flex-wrap: wrap; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; margin-bottom: var(--space-12); }
-    .cs-metric { flex: 1; min-width: 140px; background: var(--bg1); padding: var(--space-5) var(--space-6); transition: background 0.3s; }
+    .cs-metrics { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1px; background: var(--border); border: 1px solid var(--border); 
+      border-radius: var(--radius-md); overflow: hidden; margin-bottom: var(--space-12); 
+    }
+    .cs-metric { 
+      background: var(--bg1); padding: var(--space-5) var(--space-6); 
+      display: flex; flex-direction: column; justify-content: flex-start;
+      transition: background 0.3s; 
+    }
     .cs-metric:hover { background: var(--bg2); }
-    .metric-val { font-family: var(--mono); font-size: var(--text-xl); font-weight: var(--weight-semi); color: var(--text); letter-spacing: -0.03em; transition: color 0.3s; }
+    .metric-val { font-family: var(--mono); font-size: var(--text-xl); font-weight: var(--weight-semi); color: var(--text); letter-spacing: -0.03em; transition: color 0.3s; display: block; }
     .cs-metric:hover .metric-val { color: var(--accent); }
-    .metric-label { font-size: var(--text-xs); color: var(--muted2); margin-top: var(--space-1); font-weight: var(--weight-normal); }
+    .metric-label { font-size: var(--text-xs); color: var(--muted2); margin-top: var(--space-2); font-weight: var(--weight-normal); line-height: 1.4; display: flex; align-items: start; gap: 6px; }
+    .metric-label svg { flex-shrink: 0; margin-top: 2px; }
 
     /* Two/Three Column Grids */
     .cs-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); margin-bottom: var(--space-10); }
@@ -63,7 +77,7 @@
 
     /* Flow Diagrams */
     .flow-block { background: var(--bg1); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-6); margin-bottom: var(--space-10); }
-    .flow-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0; }
+    .flow-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); }
     .flow-step { display: flex; flex-direction: column; align-items: center; text-align: center; }
     .flow-box { font-family: var(--mono); font-size: var(--text-xs); font-weight: var(--weight-semi); padding: var(--space-2) var(--space-3); border-radius: 7px; border: 1px solid; white-space: nowrap; transition: transform 0.25s, box-shadow 0.25s; }
     .flow-step:hover .flow-box { transform: translateY(-2px); }
@@ -76,7 +90,7 @@
     .flow-box-orange { color: #fbbf24; border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.07); }
     .flow-step:hover .flow-box-orange { box-shadow: 0 4px 20px rgba(251,191,36,0.2); }
     .flow-sub { font-size: var(--text-2xs); color: var(--muted2); margin-top: var(--space-1); font-family: var(--mono); }
-    .flow-arrow { font-size: var(--text-base); color: var(--muted2); padding: 0 var(--space-2); margin-bottom: var(--space-4); animation: arrow-pulse 2s ease-in-out infinite; }
+    .flow-arrow { font-size: var(--text-base); color: var(--muted2); padding: 0; margin-bottom: var(--space-5); animation: arrow-pulse 2s ease-in-out infinite; }
     @keyframes arrow-pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; color: var(--accent); } }
 
     /* Callouts */
@@ -87,18 +101,32 @@
     .callout-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.1em; }
 
     /* Section Divider */
-    .cs-section-title { font-family: var(--mono); font-size: var(--text-2xs); font-weight: var(--weight-semi); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted2); margin-bottom: var(--space-5); padding-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+    .cs-section-title { 
+      display: flex; align-items: center; gap: var(--space-3);
+      font-family: var(--mono); font-size: var(--text-2xs); font-weight: var(--weight-semi); 
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted2); 
+      margin-top: var(--space-16); margin-bottom: var(--space-6); padding-bottom: var(--space-3); border-bottom: 1px solid var(--border); 
+    }
+    .cs-section-title svg { width: 14px; height: 14px; color: var(--accent); }
 
     /* Stack Row */
     .stack-row { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-10); }
-    .stack-chip { font-family: var(--mono); font-size: var(--text-2xs); font-weight: var(--weight-normal); color: var(--muted); background: rgba(255,255,255,0.04); border: 1px solid var(--border2); padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.15s; cursor: default; }
+    .stack-chip { 
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      font-family: var(--mono); font-size: var(--text-2xs); font-weight: var(--weight-normal); 
+      color: var(--muted); background: rgba(255,255,255,0.04); border: 1px solid var(--border2); 
+      padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); 
+      transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.15s; cursor: default; 
+    }
+    .stack-chip svg { width: 12px; height: 12px; flex-shrink: 0; }
     .stack-chip:hover { color: var(--text); border-color: rgba(139,92,246,0.35); background: rgba(139,92,246,0.08); transform: translateY(-1px); }
 
     /* Impact Bullets */
-    .impact-list { display: flex; flex-direction: column; gap: var(--space-4); }
+    .impact-list { display: flex; flex-direction: column; gap: var(--space-6); }
     .impact-item { display: flex; gap: var(--space-4); align-items: flex-start; font-size: var(--text-sm); color: #cbd5e1; line-height: 1.6; }
     .impact-num { font-family: var(--mono); font-size: var(--text-2xs); font-weight: var(--weight-semi); color: var(--accent); background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.2); padding: 0.15rem 0.45rem; border-radius: var(--radius-sm); flex-shrink: 0; margin-top: 0.15em; transition: background 0.2s, transform 0.2s; }
     .impact-item:hover .impact-num { background: rgba(139,92,246,0.2); transform: scale(1.1); }
+    .impact-item p { margin: 0; }
 
     /* Repo Link */
     .repo-link { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-semi); color: var(--accent); text-decoration: none; background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.25); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); transition: background 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s; }
@@ -109,7 +137,7 @@
     .page-eyebrow::before { content: '//'; opacity: 0.45; }
 
     /* ─── Cards — hover glow ─── */
-    .card { transition: border-color 0.3s, box-shadow 0.3s, transform 0.25s; }
+    .card { display: flex; flex-direction: column; height: 100%; transition: border-color 0.3s, box-shadow 0.3s, transform 0.25s; }
     .card:hover { border-color: rgba(139,92,246,0.25); box-shadow: 0 8px 30px rgba(139,92,246,0.08); transform: translateY(-2px); }
 
     /* ─── Staggered Scroll Reveals ─── */
@@ -122,7 +150,8 @@
     .stagger:nth-child(5) { transition-delay: 0.32s; }
     .stagger:nth-child(6) { transition-delay: 0.40s; }
 
-    /* ─── Page Header Entrance ─── */
+    /* Divider */
+    .divider { height: 1px; max-width: var(--max-width); margin: 0 auto; background: var(--border); opacity: 0.6; }
     .page-header .page-eyebrow,
     .page-header .page-title,
     .page-header .page-sub {
@@ -168,6 +197,10 @@
   </style>
 </head>
 <body>
+  <div class="scroll-progress" id="scrollBar"></div>
+  <div class="mesh-bg"></div>
+  <div class="dot-grid"></div>
+
   <div class="cursor-dot" aria-hidden="true"></div>
   <div class="cursor-ring" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -179,10 +212,10 @@
       <span></span><span></span><span></span>
     </button>
     <ul class="nav-links">
-      <li><a href="./index.html">Home</a></li>
-      <li><a href="./portfolio.html" class="active">Case Studies</a></li>
-      <li><a href="./contact.html">Contact</a></li>
-      <li><a href="./paper-portfolio.html">e-Paper</a></li>
+      <li><a href="./index.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:6px;vertical-align:text-bottom;"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a></li>
+      <li><a href="./portfolio.html" class="active"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:6px;vertical-align:text-bottom;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3.5 3.5 0 0 0-3.5-3.5h-5A1.5 1.5 0 0 1 1 15.5V4.5A1.5 1.5 0 0 1 2.5 3z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3.5 3.5 0 0 1 3.5-3.5h5a1.5 1.5 0 0 0 1.5-1.5V4.5a1.5 1.5 0 0 0-1.5-1.5z"/></svg>Case Studies</a></li>
+      <li><a href="./contact.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:6px;vertical-align:text-bottom;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Contact</a></li>
+      <li><a href="./paper-portfolio.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:6px;vertical-align:text-bottom;"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="11" y2="17"/></svg>e-Paper</a></li>
     </ul>
     <span class="nav-badge">Open to work</span>
   </nav>
@@ -191,7 +224,7 @@
 
   <!-- PAGE HEADER -->
   <div class="page-header">
-    <div class="page-eyebrow">Technical Case Studies</div>
+    <div class="page-eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="margin-right:8px;vertical-align:middle;color:var(--accent);"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Technical Case Studies</div>
     <h1 class="page-title">Three systems.<br />Architecture-first.</h1>
     <p class="page-sub">
       Each section below documents the real folder structure, module responsibilities, data flows, and engineering trade-offs derived directly from repository code. No inflated claims — scope is stated precisely.
@@ -224,20 +257,20 @@
     </div>
 
     <div class="cs-metrics">
-      <div class="cs-metric"><div class="metric-val">5</div><div class="metric-label">Core Livewire components</div></div>
-      <div class="cs-metric"><div class="metric-val">3</div><div class="metric-label">Filament resource types</div></div>
-      <div class="cs-metric"><div class="metric-val">2</div><div class="metric-label">Auth strategies (password + OAuth)</div></div>
-      <div class="cs-metric"><div class="metric-val">RT</div><div class="metric-label">Pusher real-time messaging</div></div>
-      <div class="cs-metric"><div class="metric-val">i18n</div><div class="metric-label">Locale-aware UI routes</div></div>
+      <div class="cs-metric"><div class="metric-val">5</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Core Livewire components</div></div>
+      <div class="cs-metric"><div class="metric-val">3</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>Filament resource types</div></div>
+      <div class="cs-metric"><div class="metric-val">2</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Auth strategies</div></div>
+      <div class="cs-metric"><div class="metric-val">RT</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7"/></svg>Pusher real-time</div></div>
+      <div class="cs-metric"><div class="metric-val">i18n</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>Locale-aware UI</div></div>
     </div>
 
-    <div class="cs-section-title">System Overview</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>System Overview</div>
     <div class="callout callout-purple">
-      <span class="callout-icon">ℹ</span>
+      <span class="callout-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
       <span>InkByte is a server-rendered Laravel monolith. The API surface is intentionally minimal (Sanctum token management + chat events). All primary UX is Blade-rendered with Livewire components hydrated over WebSocket — not a SPA or headless API.</span>
     </div>
 
-    <div class="cs-section-title">Architecture Map</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 3h6a4 4 0 0 1 4 4v14a3.5 3.5 0 0 0-3.5-3.5h-5A1.5 1.5 0 0 1 1 15.5V4.5A1.5 1.5 0 0 1 2.5 3z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3.5 3.5 0 0 1 3.5-3.5h5a1.5 1.5 0 0 0 1.5-1.5V4.5a1.5 1.5 0 0 0-1.5-1.5z"/></svg>Architecture Map</div>
     <div class="cs-two-col">
       <div class="card">
         <div class="card-label">HTTP Layer — Controllers</div>
@@ -275,10 +308,10 @@
       </div>
     </div>
 
-    <div class="cs-section-title">Data &amp; Integration Flow</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Data &amp; Integration Flow</div>
     <div class="flow-block">
       <div class="card-label" style="margin-bottom:1.25rem;">Auth Flow — Google OAuth</div>
-      <div class="flow-row" style="flex-wrap:wrap; gap:0.25rem; row-gap:0.75rem; align-items:center;">
+      <div class="flow-row" style="flex-wrap:wrap; row-gap:0.75rem; align-items:center;">
         <div class="flow-step"><div class="flow-box flow-box-purple">User clicks<br/>"Sign in with Google"</div><div class="flow-sub">web route</div></div>
         <div class="flow-arrow">→</div>
         <div class="flow-step"><div class="flow-box flow-box-blue">Socialite::redirect()<br/>to Google OAuth</div><div class="flow-sub">GoogleController</div></div>
@@ -289,7 +322,7 @@
       </div>
       <div style="margin-top:2rem;">
         <div class="card-label" style="margin-bottom:1.25rem;">Real-time Chat Flow — Chatify + Pusher</div>
-        <div class="flow-row" style="flex-wrap:wrap; gap:0.25rem; row-gap:0.75rem; align-items:center;">
+        <div class="flow-row" style="flex-wrap:wrap; row-gap:0.75rem; align-items:center;">
           <div class="flow-step"><div class="flow-box flow-box-purple">User sends<br/>message</div><div class="flow-sub">Chatify JS client</div></div>
           <div class="flow-arrow">→</div>
           <div class="flow-step"><div class="flow-box flow-box-blue">POST /chatify/send<br/>route + controller</div><div class="flow-sub">Laravel backend</div></div>
@@ -301,7 +334,7 @@
       </div>
     </div>
 
-    <div class="cs-section-title">Features Delivered</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Features Delivered</div>
     <div class="cs-three-col">
       <div class="card">
         <div class="card-label">Content &amp; Discovery</div>
@@ -334,16 +367,24 @@
       </div>
     </div>
 
-    <div class="cs-section-title">Full Stack</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Full Stack</div>
     <div class="stack-row">
-      <span class="stack-chip">PHP 8+</span><span class="stack-chip">Laravel</span><span class="stack-chip">Livewire 3</span>
-      <span class="stack-chip">Filament 3</span><span class="stack-chip">Jetstream</span><span class="stack-chip">Fortify</span>
-      <span class="stack-chip">Sanctum</span><span class="stack-chip">Socialite</span><span class="stack-chip">Chatify</span>
-      <span class="stack-chip">Pusher</span><span class="stack-chip">Blade</span><span class="stack-chip">Tailwind CSS</span>
-      <span class="stack-chip">Vite</span><span class="stack-chip">MySQL</span><span class="stack-chip">Laravel Storage</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>PHP 8+</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>Laravel</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>Livewire 3</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Filament 3</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Jetstream</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Fortify</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Sanctum</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>Socialite</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7"/></svg>Pusher</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>Blade</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/></svg>Tailwind CSS</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Vite</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>MySQL</span>
     </div>
 
-    <div class="cs-section-title">Engineering Impact</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Engineering Impact</div>
     <div class="impact-list">
       <div class="impact-item"><span class="impact-num">01</span>Designed a dual-layer UX: Livewire components handle all interactive reading/engagement, while Filament handles structured admin operations — without duplicating view logic.</div>
       <div class="impact-item"><span class="impact-num">02</span>Implemented Google OAuth as a first-class citizen with upserting user records, maintaining compatibility with password-based Jetstream auth on the same accounts.</div>
@@ -379,20 +420,20 @@
     </div>
 
     <div class="cs-metrics">
-      <div class="cs-metric"><div class="metric-val">2</div><div class="metric-label">External AI APIs integrated</div></div>
-      <div class="cs-metric"><div class="metric-val">5</div><div class="metric-label">ScanController actions</div></div>
-      <div class="cs-metric"><div class="metric-val">100%</div><div class="metric-label">User ownership scoping</div></div>
-      <div class="cs-metric"><div class="metric-val">JSON</div><div class="metric-label">Diagnosis cast on Scan model</div></div>
-      <div class="cs-metric"><div class="metric-val">✓</div><div class="metric-label">Deploy scripts with health checks</div></div>
+      <div class="cs-metric"><div class="metric-val">2</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><path d="M12 10a2 2 0 0 0-2 2c0 1.1.9 2 2 2s2-.9 2-2a2 2 0 0 0-2-2z"/><path d="M19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7 3.13-7 7-7 7 3.13 7 7zm-7 5c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5z"/></svg>External AI APIs</div></div>
+      <div class="cs-metric"><div class="metric-val">5</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>ScanController actions</div></div>
+      <div class="cs-metric"><div class="metric-val">100%</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Ownership scoping</div></div>
+      <div class="cs-metric"><div class="metric-val">JSON</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>Diagnosis model cast</div></div>
+      <div class="cs-metric"><div class="metric-val">✓</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Deploy health checks</div></div>
     </div>
 
-    <div class="cs-section-title">System Overview</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>System Overview</div>
     <div class="callout callout-info">
-      <span class="callout-icon">ℹ</span>
+      <span class="callout-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
       <span>This system is an <strong>API-orchestrated inference application</strong> — not a custom-trained ML model. The <code>PlantIdClient</code> service sends base64-encoded images to the Plant.id API and parses the structured response. Treatment enrichment uses a Hugging Face endpoint. Claims of "AI integration" accurately describe this architecture.</span>
     </div>
 
-    <div class="cs-section-title">Architecture Map</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 3h6a4 4 0 0 1 4 4v14a3.5 3.5 0 0 0-3.5-3.5h-5A1.5 1.5 0 0 1 1 15.5V4.5A1.5 1.5 0 0 1 2.5 3z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3.5 3.5 0 0 1 3.5-3.5h5a1.5 1.5 0 0 0 1.5-1.5V4.5a1.5 1.5 0 0 0-1.5-1.5z"/></svg>Architecture Map</div>
     <div class="cs-two-col">
       <div class="card">
         <div class="card-label">Request / Controller Layer</div>
@@ -430,9 +471,9 @@
       </div>
     </div>
 
-    <div class="cs-section-title">Scan Lifecycle Flow</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Scan Lifecycle Flow</div>
     <div class="flow-block">
-      <div class="flow-row" style="flex-wrap:wrap; gap:0.25rem; row-gap:0.75rem; align-items:center;">
+      <div class="flow-row" style="flex-wrap:wrap; row-gap:0.75rem; align-items:center;">
         <div class="flow-step"><div class="flow-box flow-box-purple">User uploads<br/>leaf image</div><div class="flow-sub">POST /scans</div></div>
         <div class="flow-arrow">→</div>
         <div class="flow-step"><div class="flow-box flow-box-purple">File validated +<br/>written to disk</div><div class="flow-sub">ScanController@store</div></div>
@@ -447,7 +488,7 @@
       </div>
     </div>
 
-    <div class="cs-section-title">Features Delivered</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Features Delivered</div>
     <div class="cs-three-col">
       <div class="card">
         <div class="card-label">Diagnostics</div>
@@ -478,15 +519,21 @@
       </div>
     </div>
 
-    <div class="cs-section-title">Full Stack</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Full Stack</div>
     <div class="stack-row">
-      <span class="stack-chip">PHP 8.2</span><span class="stack-chip">Laravel 11</span><span class="stack-chip">Breeze Auth</span>
-      <span class="stack-chip">Guzzle HTTP</span><span class="stack-chip">Plant.id API</span><span class="stack-chip">Hugging Face API</span>
-      <span class="stack-chip">Alpine.js</span><span class="stack-chip">Tailwind CSS</span><span class="stack-chip">Vite</span>
-      <span class="stack-chip">MySQL / SQLite</span><span class="stack-chip">Laravel Storage</span><span class="stack-chip">Eloquent JSON casting</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>PHP 8.2</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Laravel 11</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Breeze Auth</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07"/></svg>Guzzle HTTP</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 10a2 2 0 0 0-2 2c0 1.1.9 2 2 2s2-.9 2-2a2 2 0 0 0-2-2z"/></svg>Plant.id API</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4"/></svg>Hugging Face API</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5"/></svg>Alpine.js</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/></svg>Tailwind CSS</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Vite</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>MySQL</span>
     </div>
 
-    <div class="cs-section-title">Engineering Impact</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Engineering Impact</div>
     <div class="impact-list">
       <div class="impact-item"><span class="impact-num">01</span>Abstracted all external inference complexity into <code>PlantIdClient</code> — the controller calls one method and receives a parsed result object, making the AI layer entirely swappable.</div>
       <div class="impact-item"><span class="impact-num">02</span>Every mutating action on a scan (show, destroy) includes explicit ownership verification — authentication alone isn't sufficient, ID-based access is always checked.</div>
@@ -523,20 +570,20 @@
     </div>
 
     <div class="cs-metrics">
-      <div class="cs-metric"><div class="metric-val">6</div><div class="metric-label">Distinct user role archetypes</div></div>
-      <div class="cs-metric"><div class="metric-val">7+</div><div class="metric-label">Controller namespaces by role</div></div>
-      <div class="cs-metric"><div class="metric-val">3</div><div class="metric-label">Service-layer integrations</div></div>
-      <div class="cs-metric"><div class="metric-val">RT</div><div class="metric-label">Throttled external API routes</div></div>
-      <div class="cs-metric"><div class="metric-val">PDF</div><div class="metric-label">Report annotation + download</div></div>
+      <div class="cs-metric"><div class="metric-val">6</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>User role archetypes</div></div>
+      <div class="cs-metric"><div class="metric-val">7+</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Role-based namespaces</div></div>
+      <div class="cs-metric"><div class="metric-val">3</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/></svg>Service integrations</div></div>
+      <div class="cs-metric"><div class="metric-val">RT</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Throttled API routes</div></div>
+      <div class="cs-metric"><div class="metric-val">PDF</div><div class="metric-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:text-bottom;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Report lifecycle</div></div>
     </div>
 
-    <div class="cs-section-title">System Overview</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>System Overview</div>
     <div class="callout callout-warning">
-      <span class="callout-icon">⚡</span>
+      <span class="callout-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
       <span>This is the largest and most complex of the three systems. It operates as a <strong>structured monolith with clear service layer boundaries</strong> — not microservices. The complexity is managed through role-namespaced controllers, explicit middleware, and segregated route groups rather than architectural distribution.</span>
     </div>
 
-    <div class="cs-section-title">Role Architecture</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Role Architecture</div>
     <div class="cs-three-col">
       <div class="card">
         <div class="card-label">Admin</div>
@@ -590,7 +637,7 @@
       </div>
     </div>
 
-    <div class="cs-section-title">Service Layer &amp; Integrations</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Service Layer &amp; Integrations</div>
     <div class="cs-two-col">
       <div class="card">
         <div class="card-label">Service Classes</div>
@@ -612,9 +659,9 @@
       </div>
     </div>
 
-    <div class="cs-section-title">Report Lifecycle Flow</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Report Lifecycle Flow</div>
     <div class="flow-block">
-      <div class="flow-row" style="flex-wrap:wrap; gap:0.25rem; row-gap:0.75rem; align-items:center;">
+      <div class="flow-row" style="flex-wrap:wrap; row-gap:0.75rem; align-items:center;">
         <div class="flow-step"><div class="flow-box flow-box-blue">Student submits<br/>report draft</div><div class="flow-sub">Student controller</div></div>
         <div class="flow-arrow">→</div>
         <div class="flow-step"><div class="flow-box flow-box-purple">Status: pending<br/>review</div><div class="flow-sub">DB state change</div></div>
@@ -629,15 +676,20 @@
       </div>
     </div>
 
-    <div class="cs-section-title">Full Stack</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Full Stack</div>
     <div class="stack-row">
-      <span class="stack-chip">PHP 8.2+</span><span class="stack-chip">Laravel 11/12</span><span class="stack-chip">Blade</span>
-      <span class="stack-chip">Tailwind CSS</span><span class="stack-chip">Alpine.js</span><span class="stack-chip">Vite</span>
-      <span class="stack-chip">Maatwebsite Excel</span><span class="stack-chip">External University APIs</span>
-      <span class="stack-chip">MySQL / PostgreSQL</span><span class="stack-chip">Laravel Scheduler</span><span class="stack-chip">Queue Workers</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>PHP 8.2+</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>Laravel</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>Blade</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/></svg>Tailwind CSS</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Alpine.js</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Vite</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>Maatwebsite</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07"/></svg>University APIs</span>
+      <span class="stack-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>MySQL</span>
     </div>
 
-    <div class="cs-section-title">Engineering Impact</div>
+    <div class="cs-section-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Engineering Impact</div>
     <div class="impact-list">
       <div class="impact-item"><span class="impact-num">01</span>Role-namespaced controllers prevent cross-role routing contamination — each archetype's controllers live in their own namespace and are unreachable by unauthorized route groups.</div>
       <div class="impact-item"><span class="impact-num">02</span><code>SupervisorAssignmentService</code> implements two-mode allocation (manual preference override + constrained lottery) making assignment logic testable in isolation from the HTTP layer.</div>
@@ -655,9 +707,9 @@
       © 2026 · No metrics inflated — scope documented precisely.
     </div>
     <div class="footer-right">
-      <a href="./index.html">Home</a>
-      <a href="./contact.html">Contact</a>
-      <a href="https://github.com/abdullah2323442" target="_blank" rel="noopener">GitHub</a>
+      <a href="./index.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:6px;vertical-align:text-bottom;"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a>
+      <a href="./contact.html"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:6px;vertical-align:text-bottom;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Contact</a>
+      <a href="https://github.com/abdullah2323442" target="_blank" rel="noopener"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="margin-right:6px;vertical-align:text-bottom;"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>GitHub</a>
     </div>
   </footer>
 
@@ -768,6 +820,33 @@
       document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; ring.style.opacity = '0'; });
       document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; ring.style.opacity = '1'; });
     })();
+  </script>
+  <script>
+    // Scroll progress bar logic
+    window.addEventListener('scroll', () => {
+      const scrollBar = document.getElementById('scrollBar');
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      scrollBar.style.width = scrolled + "%";
+    });
+
+    // Cursor interaction for mesh background
+    document.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth) * 100;
+      const y = (e.clientY / window.innerHeight) * 100;
+      document.querySelector('.mesh-bg').style.setProperty('--mx', x + '%');
+      document.querySelector('.mesh-bg').style.setProperty('--my', y + '%');
+    });
+
+    // Simple scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-up, .stagger').forEach(el => observer.observe(el));
   </script>
 </body>
 </html>
