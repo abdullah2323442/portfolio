@@ -11,7 +11,7 @@ use web_sys::{
 
 const TAN_HALF_FOV: f32 = 0.2867; // 32 degrees, vertical
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct Camera {
     pub eye: Vec3,
     pub target: Vec3,
@@ -84,7 +84,6 @@ pub struct Renderer {
 
 pub struct Frame<'a> {
     pub camera: Camera,
-    pub size: (i32, i32),
     pub night: f32,
     pub time: f32,
     pub moving: &'a Instances,
@@ -95,6 +94,8 @@ impl Renderer {
         let options = WebGlContextAttributes::new();
         options.set_alpha(false);
         options.set_antialias(true);
+        // Without a real GPU the still picture is better than a slideshow.
+        options.set_fail_if_major_performance_caveat(true);
         options.set_power_preference(WebGlPowerPreference::HighPerformance);
         let gl: Gl = canvas
             .get_context_with_context_options("webgl2", &options)?
@@ -128,7 +129,8 @@ impl Renderer {
         one[9] = 0.0;
         let stays = batch(&gl, &scene::stays_mesh(), &Instances(one))?;
 
-        let shadow_size = if small_screen { 2048 } else { 4096 };
+        let largest = gl.get_parameter(Gl::MAX_TEXTURE_SIZE)?.as_f64().unwrap_or(2048.0) as i32;
+        let shadow_size = largest.min(if small_screen { 2048 } else { 4096 });
         let shadow_map = gl.create_texture().ok_or("no texture")?;
         gl.bind_texture(Gl::TEXTURE_2D, Some(&shadow_map));
         gl.tex_storage_2d(Gl::TEXTURE_2D, 1, Gl::DEPTH_COMPONENT24, shadow_size, shadow_size);
@@ -223,7 +225,8 @@ impl Renderer {
         self.draw_all();
         gl.disable(Gl::POLYGON_OFFSET_FILL);
 
-        let (w, h) = frame.size;
+        // Browsers may give a smaller buffer than the canvas asked for.
+        let (w, h) = (gl.drawing_buffer_width().max(1), gl.drawing_buffer_height().max(1));
         let aspect = w as f32 / h as f32;
         let camera = frame.camera;
         let view =

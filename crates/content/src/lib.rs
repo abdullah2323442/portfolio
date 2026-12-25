@@ -30,6 +30,7 @@ pub const FULL_NAME: &str = "MD Abdullah Jobayer";
 pub const EMAIL: &str = "abdullahjobayernavid@gmail.com";
 pub const PHONE: &str = "+880 1537 474 560";
 pub const PHONE_URI: &str = "tel:+8801537474560";
+pub const WHATSAPP: &str = "https://wa.me/8801537474560";
 pub const GITHUB: &str = "https://github.com/abdullah2323442";
 pub const SOURCE: &str = "https://github.com/abdullah2323442/portfolio";
 pub const SITE: &str = "https://abdullah2323442.github.io/portfolio/";
@@ -49,7 +50,7 @@ pub const PROJECTS: &[Project] = &[
             m("Company ordering", "Turns the day’s short list into one invoice per supplier, inside a single transaction. Manual and automatic orders go through the same code, so they can’t follow different rules."),
             m("Order automation", "Works out what to buy from what is needed, what is left, what is on the way and what was bought elsewhere, then rounds up to bonus packs. It waits if someone is still writing, and one switch turns it all off."),
             m("Receiving", "Handles partial deliveries, returns, bonus goods and shortfalls, and tracks what the supplier still owes on every line."),
-            m("Purchase costs", "Finds the real cost of a medicine after layered discounts. A pure calculator with no database access, working in whole paisa so rounding never drifts."),
+            m("Purchase costs", "Finds the real cost of a medicine after layered discounts. A pure calculator with no database access, working in whole paisa, with rounding only at fixed steps."),
             m("Rep ledger", "The running account with each supplier’s sales rep. Entries are only ever added: a mistake gets a correction line, not an edit."),
             m("Approvals", "Fifteen kinds of request, from price changes to staff leave, behind one interface and one inbox, each with a record of who decided what."),
             m("Offline mode", "Work done without a connection waits on the device. When it syncs, the server applies each entry exactly once and checks permissions again."),
@@ -64,7 +65,7 @@ pub const PROJECTS: &[Project] = &[
             "The shared submitter creates the invoice in one transaction and enforces the limits.",
             "The result is logged, and the owner is told if anything was blocked.",
         ],
-        scope: "Private client work, deployed and still being developed, so the code isn’t public. The repository holds more than 3,200 automated test methods.",
+        scope: "Private client work, deployed and still being developed, so the code isn’t public. Stock is counted by hand at order time unless the owner switches on automatic tracking. The repository holds more than 3,200 automated test methods.",
         stack: &["Laravel 12", "PHP 8.2+", "Inertia 2", "React 18", "Tailwind CSS", "PHPUnit", "mPDF", "GitHub Actions"],
         repo: None,
     },
@@ -101,7 +102,7 @@ pub const PROJECTS: &[Project] = &[
         id: "thesis",
         name: "Thesis management",
         kind: "University administration",
-        summary: "Runs a university’s thesis process: who supervises whom, which reports are due, and what the reviewer said. Six roles work in it, each with their own screens.",
+        summary: "Runs a university’s thesis process: who supervises whom, which reports are waiting, and what the reviewer said. Six roles work in it, each with their own screens.",
         color: [28, 88, 160],
         modules: &[
             m("Supervisor lottery", "Assigns supervisors by area of interest, by ranking in turn, or by both. It respects each supervisor’s capacity and shows a preview first."),

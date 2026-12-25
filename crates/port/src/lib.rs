@@ -19,6 +19,8 @@ use web_sys::{
 };
 
 type Shared = Rc<RefCell<Port>>;
+/// Camera, canvas size, night, clock and how far each container is out.
+type Look = (Camera, (i32, i32), f32, f32, Vec<f32>);
 type Tick = Closure<dyn FnMut(f64)>;
 
 struct Port {
@@ -40,7 +42,9 @@ struct Port {
     paused: bool,
     calm: bool,
     quality: f32,
-    slow_frames: f32,
+    pace: Pace,
+    /// What the last drawn frame looked like; identical frames are skipped.
+    drawn: Option<Look>,
     shown: bool,
     lost: bool,
 }
@@ -123,7 +127,8 @@ fn open_port(window: Window, document: Document, canvas: HtmlCanvasElement) -> R
         last: now,
         paused: false,
         quality: 1.0,
-        slow_frames: 0.0,
+        pace: Pace::default(),
+        drawn: None,
         shown: false,
         lost: false,
         window,
@@ -139,7 +144,9 @@ fn repaint_when_font_loads(port: Shared) {
     let document = port.borrow().document.clone();
     wasm_bindgen_futures::spawn_local(async move {
         if wasm_bindgen_futures::JsFuture::from(document.fonts().load(labels::FONT)).await.is_ok() {
-            let _ = port.borrow().renderer.paint_labels(&document);
+            let mut port = port.borrow_mut();
+            let _ = port.renderer.paint_labels(&document);
+            port.drawn = None;
         }
     });
 }
@@ -184,7 +191,9 @@ fn connect(port: &Shared) -> Result<(), JsValue> {
     })?;
 
     let p = port.clone();
-    listen(&document, "click", move |e: PointerEvent| {
+    // iPhones only send taps on plain elements to a listener on the element.
+    let stage = canvas.closest(".port")?.ok_or("no stage")?;
+    listen(&stage, "click", move |e: PointerEvent| {
         if !over_scene(&e) {
             return;
         }
@@ -260,6 +269,12 @@ fn run(port: Shared) -> Result<(), JsValue> {
     Ok(())
 }
 
+fn settle(value: &mut f32, goal: f32) {
+    if (*value - goal).abs() < 0.001 {
+        *value = goal;
+    }
+}
+
 impl Port {
     fn aspect(&self) -> f32 {
         self.canvas.client_width().max(1) as f32 / self.canvas.client_height().max(1) as f32
@@ -274,6 +289,9 @@ impl Port {
     }
 
     fn pick(&self, (x, y): (f32, f32)) -> Option<usize> {
+        if self.lost {
+            return None;
+        }
         let camera = self.camera();
         let dir = camera.ray(x, y, self.aspect());
         let half = scene::BOX.scale(0.5);
@@ -289,12 +307,17 @@ impl Port {
     /// 0 at the hero, 1 at the first project, and so on.
     fn scroll_position(&self) -> f32 {
         let height = self.canvas.client_height().max(1) as f64;
-        self.stops[1..].iter().map(|s| (1.0 - s.get_bounding_client_rect().top() / height).clamp(0.0, 1.0) as f32).sum()
+        let top = self.canvas.get_bounding_client_rect().top();
+        self.stops[1..]
+            .iter()
+            .map(|s| (1.0 - (s.get_bounding_client_rect().top() - top) / height).clamp(0.0, 1.0) as f32)
+            .sum()
     }
 
     fn stop(&self, index: usize) -> Camera {
         let aspect = self.aspect();
-        let wide = aspect > 1.1;
+        // The same test the stylesheet uses to put the text beside or below.
+        let wide = !prefers(&self.window, "(max-aspect-ratio: 11/10)");
         if index == 0 {
             // Wide: the whole yard under the headline. Tall: a closer corner.
             return if wide {
@@ -351,6 +374,9 @@ impl Port {
         self.position += (goal - self.position) * camera_ease;
         let night = if is_night(&self.window, &self.document) { 1.0 } else { 0.0 };
         self.night += (night - self.night) * light_ease;
+        // Land exactly, so a scene at rest stops being redrawn.
+        settle(&mut self.position, goal);
+        settle(&mut self.night, night);
 
         if !self.calm {
             if !self.paused {
@@ -359,12 +385,16 @@ impl Port {
             let (x, y) = self.pointer.unwrap_or_default();
             self.sway.0 += (x - self.sway.0) * camera_ease * 0.4;
             self.sway.1 += (y - self.sway.1) * camera_ease * 0.4;
+            settle(&mut self.sway.0, x);
+            settle(&mut self.sway.1, y);
         }
 
         for i in 0..self.pull.len() {
             let open = module_element(&self.document, i).is_some_and(|d| d.open());
             let out = open || self.hovered == Some(i) || self.focused == Some(i);
-            self.pull[i] += (if out { 1.0 } else { 0.0 } - self.pull[i]) * pull_ease;
+            let goal = if out { 1.0 } else { 0.0 };
+            self.pull[i] += (goal - self.pull[i]) * pull_ease;
+            settle(&mut self.pull[i], goal);
         }
 
         let ratio = self.window.device_pixel_ratio().min(1.75) as f32 * self.quality;
@@ -376,25 +406,87 @@ impl Port {
             self.canvas.set_width(size.0 as u32);
             self.canvas.set_height(size.1 as u32);
         }
-        let moving = scene::moving(self.clock, &self.pull);
         let camera = self.camera();
-        self.renderer.render(&Frame { camera, size, night: self.night, time: self.clock, moving: &moving });
+        let look = (camera, size, self.night, self.clock, self.pull.clone());
+        if self.drawn.as_ref() == Some(&look) {
+            return;
+        }
+        let moving = scene::moving(self.clock, &self.pull);
+        self.renderer.render(&Frame { camera, night: self.night, time: self.clock, moving: &moving });
+        self.drawn = Some(look);
         if !self.shown {
             self.shown = true;
             let _ = self.canvas.class_list().add_1("ready");
         }
     }
 
-    /// Lowers the resolution on slow devices until motion is smooth.
     fn adapt(&mut self, dt: f32) {
-        // Long gaps are tab switches, not slow drawing.
-        if dt > 0.4 {
-            return;
+        // Very long gaps are tab switches, not slow drawing.
+        if dt < 1.0 {
+            self.quality = self.pace.next(dt, self.quality);
         }
-        self.slow_frames = (self.slow_frames + if dt > 0.026 { 1.0 } else { -1.0 }).max(0.0);
-        if self.slow_frames > 40.0 && self.quality > 0.5 {
-            self.quality *= 0.8;
-            self.slow_frames = 0.0;
+    }
+}
+
+/// Lowers the resolution on slow devices until motion is smooth. If that
+/// doesn't help, the screen itself is slow (30 Hz, low power mode), so the
+/// sharp picture comes back and stays.
+#[derive(Default)]
+struct Pace {
+    time: f32,
+    frames: u32,
+    before: Option<f32>,
+    settled: bool,
+}
+
+impl Pace {
+    const STEP: f32 = 0.8;
+
+    fn next(&mut self, dt: f32, quality: f32) -> f32 {
+        self.time += dt;
+        self.frames += 1;
+        if self.settled || (self.frames < 40 && self.time < 3.0) {
+            return quality;
         }
+        let mean = self.time / self.frames as f32;
+        (self.time, self.frames) = (0.0, 0);
+        if self.before.take().is_some_and(|before| mean > before * 0.92) {
+            self.settled = true;
+            return quality / Self::STEP;
+        }
+        if mean > 0.026 && quality > 0.5 {
+            self.before = Some(mean);
+            return quality * Self::STEP;
+        }
+        quality
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn run_for_a_while(frame_time: impl Fn(f32) -> f32) -> f32 {
+        let (mut pace, mut quality) = (Pace::default(), 1.0);
+        for _ in 0..2000 {
+            quality = pace.next(frame_time(quality), quality);
+        }
+        quality
+    }
+
+    #[test]
+    fn a_30_hz_screen_stays_sharp() {
+        assert_eq!(run_for_a_while(|_| 1.0 / 30.0), 1.0);
+    }
+
+    #[test]
+    fn a_fast_device_stays_sharp() {
+        assert_eq!(run_for_a_while(|_| 1.0 / 60.0), 1.0);
+    }
+
+    #[test]
+    fn a_slow_gpu_gets_fewer_pixels() {
+        let quality = run_for_a_while(|q| 0.045 * q * q);
+        assert!((0.5..0.85).contains(&quality), "{quality}");
     }
 }

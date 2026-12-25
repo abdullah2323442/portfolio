@@ -91,6 +91,9 @@ fn layout(page: Page, version: &str, main: Markup) -> Markup {
                             a href=(href) aria-current=[(href == page.file).then_some("page")] { (label) }
                         }
                     }
+                    @if page.file == "./" {
+                        button #pause .switch type="button" aria-label="Pause the animation" hidden { "Pause" }
+                    }
                     button #theme .switch type="button" hidden { "Night" }
                 }
                 main #main tabindex="-1" { (main) }
@@ -136,9 +139,8 @@ fn home(version: &str) -> Markup {
                         "So this is a port: each stack is a system I built, and each container is a working part of it."
                     }
                     p.actions {
-                        a.button href="#pharmacore" { "Walk the yard" }
+                        a.button href="#pharmacore" { "See the projects" }
                         a.button.plain href="contact.html" { "Contact me" }
-                        button #pause .button.plain type="button" aria-label="Pause the animation" hidden { "Pause" }
                     }
                 }
                 // Links to the old page used this anchor.
@@ -174,6 +176,7 @@ fn home(version: &str) -> Markup {
                         h2 #about { "I like software that people lean on every day" }
                         p { "Most of my work is business systems in Laravel: orders, stock, accounts, approvals. If they’re wrong, someone loses money or a customer goes home without their medicine. That shapes how I build." }
                         p { "Rules live on the server, not in the screen. Money is counted in whole units. A ledger is corrected, never rewritten. When the internet drops, work carries on and syncs once." }
+                        p { "I’m studying for my degree in Chattogram alongside this work." }
                         p { "I also say plainly what a system doesn’t do. Every case study here states its limits." }
                     }
                 }
@@ -221,7 +224,7 @@ fn case_studies(version: &str) -> Markup {
             div.page {
                 div.intro {
                     h1 { "Case studies" }
-                    p.lead { "What each system does, how one important job runs from start to finish, and where its limits are. All of it was checked against the code." }
+                    p.lead { "What each system does, how one important job runs from start to finish, and where its limits are." }
                     ul.jump {
                         @for p in PROJECTS { li style=(paint(p)) { a href={ "#" (p.id) } { (p.name) } } }
                     }
@@ -269,7 +272,7 @@ fn contact(version: &str) -> Markup {
                 }
                 dl.reach {
                     div { dt { "Email" } dd { a href={ "mailto:" (EMAIL) } { (EMAIL) } } }
-                    div { dt { "Phone and WhatsApp" } dd { a href=(PHONE_URI) { (PHONE) } } }
+                    div { dt { "Phone" } dd { a href=(PHONE_URI) { (PHONE) } a href=(WHATSAPP) { "Message on WhatsApp" } } }
                     div { dt { "GitHub" } dd { a href=(GITHUB) { "abdullah2323442" } } }
                     div { dt { "Location" } dd { "Chattogram, Bangladesh (GMT+6). Remote work is welcome." } }
                 }

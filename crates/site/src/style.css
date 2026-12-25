@@ -2,21 +2,43 @@
 @font-face { font-family: "Sofia Sans Extra Condensed"; src: url("../fonts/sofia-xcond.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
 
 :root {
-  color-scheme: light dark;
-  --paper: light-dark(#f5f8f8, #0d2331);
-  --sky: light-dark(#cfe2e7, #0a1c28);
-  --ink: light-dark(#0b2a3a, #e8f0f2);
-  --soft: light-dark(#405a67, #a9bec7);
-  --line: light-dark(#bfd0d5, #2b4858);
-  --link: light-dark(#0a5877, #93cfe4);
+  color-scheme: light;
+  --paper: #f5f8f8;
+  --sky: #cfe2e7;
+  --ink: #0b2a3a;
+  --soft: #405a67;
+  --line: #bfd0d5;
+  --link: #0a5877;
+  --deep: #0b2a3a;
   --crane: #f2b21c;
   --navy: #0b2a3a;
   --bar: 3.75rem;
   --edge: clamp(1.1rem, 4vw, 4rem);
   --display: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
 }
-:root[data-theme="day"] { color-scheme: light; }
-:root[data-theme="night"] { color-scheme: dark; }
+/* Night twice: chosen with the button, or following the device. */
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --paper: #0d2331;
+  --sky: #0a1c28;
+  --ink: #e8f0f2;
+  --soft: #a9bec7;
+  --line: #2b4858;
+  --link: #93cfe4;
+  --deep: #071722;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="day"]) {
+    color-scheme: dark;
+    --paper: #0d2331;
+    --sky: #0a1c28;
+    --ink: #e8f0f2;
+    --soft: #a9bec7;
+    --line: #2b4858;
+    --link: #93cfe4;
+    --deep: #071722;
+  }
+}
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar) + 1rem); -webkit-text-size-adjust: 100%; }
@@ -43,7 +65,7 @@ a:hover { text-decoration-thickness: .16em; }
 .bar nav a { padding: .7rem 0; color: var(--ink); text-decoration: none; font-weight: 600; border-block: 3px solid transparent; }
 .bar nav a:hover { border-bottom-color: var(--line); }
 .bar nav a[aria-current] { border-bottom-color: var(--crane); }
-.switch { min-width: 4.5rem; min-height: 2.5rem; padding: 0 .9rem; font: inherit; font-weight: 600; color: var(--ink); background: none; border: 1px solid var(--soft); cursor: pointer; }
+.switch { min-width: 4.5rem; min-height: 2.75rem; padding: 0 .9rem; font: inherit; font-weight: 600; color: var(--ink); background: none; border: 1px solid var(--soft); cursor: pointer; }
 .switch:hover { background: var(--sky); }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding: 1.75rem var(--edge); border-top: 1px solid var(--line); color: var(--soft); }
 .foot p { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
@@ -61,7 +83,7 @@ a:hover { text-decoration-thickness: .16em; }
 }
 
 /* The port */
-.port { position: relative; background: var(--sky); }
+.port { position: relative; background: var(--sky); -webkit-tap-highlight-color: transparent; }
 .view { position: sticky; top: var(--bar); height: calc(100vh - var(--bar)); height: calc(100svh - var(--bar)); margin-bottom: calc(-100vh + var(--bar)); margin-bottom: calc(-100svh + var(--bar)); overflow: hidden; background: var(--sky) url("../poster-day.webp") center bottom / cover no-repeat; }
 .view canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
 .view canvas.ready { opacity: 1; }
@@ -74,7 +96,7 @@ a:hover { text-decoration-thickness: .16em; }
 @media (max-aspect-ratio: 11/10) and (prefers-color-scheme: dark) { :root:not([data-theme="day"]) .view { background-image: url("../poster-night-tall.webp"); } }
 .hero, .stop { position: relative; min-height: calc(100vh - var(--bar)); min-height: calc(100svh - var(--bar)); padding: clamp(1.5rem, 5vh, 3.5rem) var(--edge); }
 .hero { padding-bottom: 60vh; }
-.hero h1 { max-width: 23ch; text-wrap: balance; }
+.hero h1 { max-width: 23ch; font-size: clamp(3rem, min(1.6rem + 7.2vw, 14.5vh), 8rem); }
 .hero .lead { margin: 1.25rem 0 1.5rem; max-width: 34rem; font-weight: 500; }
 .stop { display: flex; align-items: center; padding-block: 12vh; }
 .panel { width: min(31rem, 100%); background: var(--paper); }
@@ -88,7 +110,14 @@ a:hover { text-decoration-thickness: .16em; }
 .modules [open] summary::after { transform: translateY(.1rem) rotate(225deg); }
 .modules summary:hover { color: var(--link); }
 .modules details p { padding: 0 1.5rem .9rem 0; }
-.links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-weight: 600; }
+.links a, .reach a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-right: 1.5rem; }
+.links a { margin-right: 0; }
+
+/* Text below the stack instead of beside it. The renderer uses this same test. */
+@media (max-aspect-ratio: 11/10) {
+  .stop { align-items: flex-start; justify-content: center; padding-block: 48vh 14vh; padding-block: 46svh 14svh; }
+}
 
 /* Below the port */
 .ground { position: relative; background: var(--paper); }
@@ -98,7 +127,7 @@ a:hover { text-decoration-thickness: .16em; }
 .portrait img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
 .prose { display: grid; gap: 1.1rem; padding-bottom: clamp(2rem, 5vw, 4.5rem); }
 .prose h2 { margin-bottom: .4rem; }
-.skills { background: light-dark(#0b2a3a, #071722); color: #e8f0f2; }
+.skills { background: var(--deep); color: #e8f0f2; }
 .skills dl { margin-top: 2rem; display: grid; }
 .skills dl div { display: grid; grid-template-columns: 14rem 1fr; gap: .25rem 2rem; align-items: baseline; padding: .9rem 0; border-top: 1px solid #2b4858; }
 .skills dt { font: 800 1.75rem/1 var(--display); }
@@ -123,7 +152,7 @@ a:hover { text-decoration-thickness: .16em; }
 .study .columns dt { font-weight: 700; }
 .study .columns dd { margin-bottom: 1rem; color: var(--soft); }
 .facts, .reach { border-top: 1px solid var(--line); }
-.facts div, .reach div { display: grid; grid-template-columns: 13rem 1fr; gap: .15rem 2rem; padding: .9rem 0; border-bottom: 1px solid var(--line); }
+.facts div, .reach div { display: grid; grid-template-columns: 13rem 1fr; gap: .15rem 2rem; align-items: baseline; padding: .7rem 0; border-bottom: 1px solid var(--line); }
 .facts dt, .reach dt { font-weight: 700; }
 .reach dd { font-size: 1.25rem; overflow-wrap: anywhere; }
 .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(2rem, 5vw, 5rem); }
@@ -148,30 +177,54 @@ a:hover { text-decoration-thickness: .16em; }
 .notices { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; padding-top: 1.75rem; }
 .notices h2 { margin-bottom: .8rem; }
 
+@media (min-aspect-ratio: 11/10) and (max-width: 60rem) {
+  .panel { width: 50vw; }
+}
 @media (max-width: 60rem) {
   .columns, .services { grid-template-columns: 1fr; }
 }
 @media (max-width: 46rem) {
-  :root { --bar: 6rem; }
+  :root { --bar: 6.25rem; }
   .bar { flex-wrap: wrap; align-content: center; gap: 0 1rem; }
   .bar nav { order: 3; width: 100%; justify-content: space-between; gap: .5rem; }
   .bar nav a { padding: .55rem 0; }
-  .switch { min-height: 2.25rem; }
+  .switch { min-width: 4rem; padding: 0 .6rem; }
   .hero .lead { font-size: 1.125rem; margin: 1rem 0 1.1rem; }
   .hero .button { padding: 0 1rem; }
-  .stop { align-items: flex-start; padding-block: 48vh 14vh; padding-block: 46svh 14svh; }
   .about, .stories, .notices { grid-template-columns: 1fr; }
   .reach dd { font-size: 1.125rem; }
   .portrait { order: 2; }
   .prose { padding-bottom: 0; }
   .skills dl div, .facts div, .reach div { grid-template-columns: 1fr; }
 }
+/* Too little height to keep the introduction clear of the cranes */
+@media (max-height: 34rem), (max-width: 46rem) and (max-height: 42rem) {
+  .hero .lead { width: fit-content; margin-top: .75rem; padding: .5rem .75rem; background: var(--paper); }
+}
+@media (max-height: 34rem) {
+  :root { --bar: 0rem; }
+  .bar { position: static; min-height: 3.5rem; }
+  .hero h1 { font-size: 3rem; }
+}
+@media (forced-colors: active) {
+  .bar nav a:not([aria-current]) { border-color: Canvas; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
 @media print {
-  :root { color-scheme: light; }
+  :root:root {
+    color-scheme: light;
+    --paper: #f5f8f8;
+    --sky: #cfe2e7;
+    --ink: #0b2a3a;
+    --soft: #405a67;
+    --line: #bfd0d5;
+    --link: #0a5877;
+    --deep: #0b2a3a;
+  }
+  .plate { color: #000; padding-left: 0; }
   .bar, .foot, .skip, .view { display: none; }
   body { background: #fff; color: #000; }
   .gazette { max-width: none; padding: 0; font-size: 9pt; }
