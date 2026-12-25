@@ -25,7 +25,7 @@ fn main() -> Result<()> {
 }
 
 fn build(root: &Path, dist: &Path) -> Result<()> {
-    let wasm = compile_port(root)?;
+    let wasm = compile_engine(root)?;
     if dist.exists() {
         fs::remove_dir_all(dist)?;
     }
@@ -45,7 +45,7 @@ fn build(root: &Path, dist: &Path) -> Result<()> {
     // Browsers may cache each file separately; one version per build keeps
     // the script, module and styles in step.
     let mut hasher = DefaultHasher::new();
-    for file in ["port.js", "port_bg.wasm", "style.css"] {
+    for file in ["engine.js", "engine_bg.wasm", "style.css"] {
         fs::read(assets.join(file))?.hash(&mut hasher);
     }
     let version = format!("{:08x}", hasher.finish() as u32);
@@ -61,21 +61,21 @@ fn build(root: &Path, dist: &Path) -> Result<()> {
     if !problems.is_empty() {
         return Err(format!("the site has broken references:\n  {}", problems.join("\n  ")).into());
     }
-    let size = fs::metadata(assets.join("port_bg.wasm"))?.len() / 1024;
-    println!("Built dist/ (3D module {size} KB). All links and files check out.");
+    let size = fs::metadata(assets.join("engine_bg.wasm"))?.len() / 1024;
+    println!("Built dist/ (engine {size} KB). All links and files check out.");
     Ok(())
 }
 
-fn compile_port(root: &Path) -> Result<PathBuf> {
+fn compile_engine(root: &Path) -> Result<PathBuf> {
     let target = env::var_os("CARGO_TARGET_DIR").map_or(root.join("target"), PathBuf::from);
     let status = Command::new(env::var_os("CARGO").unwrap_or("cargo".into()))
         .current_dir(root)
-        .args(["build", "--locked", "-p", "port", "--release", "--target", "wasm32-unknown-unknown"])
+        .args(["build", "--locked", "-p", "engine", "--release", "--target", "wasm32-unknown-unknown"])
         .status()?;
     if !status.success() {
-        return Err("the 3D module did not compile".into());
+        return Err("the engine did not compile".into());
     }
-    Ok(target.join("wasm32-unknown-unknown/release/port.wasm"))
+    Ok(target.join("wasm32-unknown-unknown/release/engine.wasm"))
 }
 
 fn copy_dir(from: &Path, to: &Path) -> Result<()> {

@@ -1,0 +1,23 @@
+[package]
+name = "engine"
+description = "The particle engine: a small WebGL2 renderer compiled to WebAssembly."
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+content = { path = "../content" }
+js-sys = "0.3"
+wasm-bindgen = "=0.2.130"
+
+[dependencies.web-sys]
+version = "0.3"
+features = [
+  "CanvasRenderingContext2d", "console", "CssStyleDeclaration", "Document", "DomRect", "DomTokenList", "Element", "Event", "EventTarget", "FocusOptions", "History", "ScrollBehavior", "ScrollIntoViewOptions", "ScrollToOptions",
+  "HtmlCanvasElement", "HtmlElement", "HtmlImageElement", "MediaQueryList", "NodeList", "Performance", "PointerEvent",
+  "WebGl2RenderingContext", "WebGlFramebuffer", "WebGlRenderbuffer", "WebGlVertexArrayObject", "WebGlBuffer", "WebGlContextAttributes", "WebGlPowerPreference", "WebGlProgram",
+  "WebGlShader", "WebGlTexture", "WebGlUniformLocation", "Window",
+]

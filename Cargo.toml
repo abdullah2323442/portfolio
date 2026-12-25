@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/content", "crates/site", "crates/port"]
+members = ["crates/content", "crates/site", "crates/engine"]
 
 [workspace.package]
 edition = "2021"
@@ -8,7 +8,7 @@ version = "1.0.0"
 publish = false
 
 # The WebAssembly module is downloaded by every visitor: optimise for size.
-[profile.release.package.port]
+[profile.release.package.engine]
 opt-level = "s"
 
 [profile.release]
