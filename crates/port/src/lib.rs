@@ -19,14 +19,16 @@ use web_sys::{
 };
 
 type Shared = Rc<RefCell<Port>>;
-/// Camera, canvas size, night, clock and how far each container is out.
-type Look = (Camera, (i32, i32), f32, f32, Vec<f32>);
+/// Camera, canvas size, quality, night, clock and how far each container is out.
+type Look = (Camera, (i32, i32), f32, f32, f32, Vec<f32>);
 type Tick = Closure<dyn FnMut(f64)>;
 
 struct Port {
     window: Window,
     document: Document,
     canvas: HtmlCanvasElement,
+    /// The window onto the canvas. Measure this: the canvas itself may be stretched.
+    view: Element,
     renderer: Renderer,
     /// Hero first, then one section per project.
     stops: Vec<Element>,
@@ -130,6 +132,7 @@ fn open_port(window: Window, document: Document, canvas: HtmlCanvasElement) -> R
         drawn: None,
         shown: false,
         lost: false,
+        view: canvas.parent_element().ok_or("no view")?,
         window,
         document,
         canvas,
@@ -283,7 +286,7 @@ impl Port {
 
     /// Pointer position in -1..1 units, y up.
     fn to_screen(&self, e: &PointerEvent) -> (f32, f32) {
-        let r = self.canvas.get_bounding_client_rect();
+        let r = self.view.get_bounding_client_rect();
         let x = (e.client_x() as f64 - r.left()) / r.width().max(1.0);
         let y = (e.client_y() as f64 - r.top()) / r.height().max(1.0);
         ((x * 2.0 - 1.0) as f32, (1.0 - y * 2.0) as f32)
@@ -308,7 +311,7 @@ impl Port {
     /// 0 at the hero, 1 at the first project, and so on.
     fn scroll_position(&self) -> f32 {
         let height = self.canvas.client_height().max(1) as f64;
-        let top = self.canvas.get_bounding_client_rect().top();
+        let top = self.view.get_bounding_client_rect().top();
         self.stops[1..]
             .iter()
             .map(|s| (1.0 - (s.get_bounding_client_rect().top() - top) / height).clamp(0.0, 1.0) as f32)
@@ -361,7 +364,7 @@ impl Port {
         // The crane may not, or it would jump.
         let dt = raw.clamp(0.0, 0.5);
 
-        let rect = self.canvas.get_bounding_client_rect();
+        let rect = self.view.get_bounding_client_rect();
         let height = self.window.inner_height().ok().and_then(|v| v.as_f64()).unwrap_or(0.0);
         if rect.bottom() <= 0.0 || rect.top() >= height || self.document.hidden() {
             return;
@@ -400,7 +403,7 @@ impl Port {
             settle(&mut self.pull[i], goal);
         }
 
-        let ratio = self.window.device_pixel_ratio().min(1.75) as f32 * self.quality;
+        let ratio = self.window.device_pixel_ratio().min(1.75) as f32;
         let size = (
             ((self.canvas.client_width() as f32 * ratio) as i32).max(1),
             ((self.canvas.client_height() as f32 * ratio) as i32).max(1),
@@ -409,13 +412,30 @@ impl Port {
             self.canvas.set_width(size.0 as u32);
             self.canvas.set_height(size.1 as u32);
         }
+        // Stretch the drawn part over the whole view. Resizing the canvas instead
+        // would freeze the picture in some WebKit versions.
+        if self.drawn.as_ref().is_none_or(|d| (d.1, d.2) != (size, self.quality)) {
+            let part = renderer::scaled(size, self.quality);
+            // JavaScript writes the numbers: Rust's float formatting would add 25 KB.
+            let ratio = |whole: i32, part: i32| {
+                String::from(js_sys::Object::from(js_sys::Number::from(whole as f64 / part as f64)).to_string())
+            };
+            let stretch = ["scale(", &ratio(size.0, part.0), ",", &ratio(size.1, part.1), ")"].concat();
+            let _ = self.canvas.style().set_property("transform", if self.quality < 1.0 { &stretch } else { "none" });
+        }
         let camera = self.camera();
-        let look = (camera, size, self.night, self.clock, self.pull.clone());
+        let look = (camera, size, self.quality, self.night, self.clock, self.pull.clone());
         if self.drawn.as_ref() == Some(&look) {
             return;
         }
         let moving = scene::moving(self.clock, &self.pull);
-        self.renderer.render(&Frame { camera, night: self.night, time: self.clock, moving: &moving });
+        self.renderer.render(&Frame {
+            camera,
+            quality: self.quality,
+            night: self.night,
+            time: self.clock,
+            moving: &moving,
+        });
         self.drawn = Some(look);
         if !self.shown {
             self.shown = true;

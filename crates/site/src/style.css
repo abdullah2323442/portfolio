@@ -85,7 +85,7 @@ a:hover { text-decoration-thickness: .16em; }
 /* The port */
 .port { position: relative; background: var(--sky); -webkit-tap-highlight-color: transparent; }
 .view { position: sticky; top: var(--bar); height: calc(100vh - var(--bar)); height: calc(100svh - var(--bar)); margin-bottom: calc(-100vh + var(--bar)); margin-bottom: calc(-100svh + var(--bar)); overflow: hidden; background: var(--sky) url("../poster-day.webp") center bottom / cover no-repeat; }
-.view canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
+.view canvas { display: block; transform-origin: 0 100%; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
 .view canvas.ready { opacity: 1; }
 :root[data-theme="night"] .view { background-image: url("../poster-night.webp"); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="day"]) .view { background-image: url("../poster-night.webp"); } }

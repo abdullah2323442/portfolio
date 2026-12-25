@@ -82,8 +82,15 @@ pub struct Renderer {
     shadow_size: i32,
 }
 
+pub fn scaled((w, h): (i32, i32), quality: f32) -> (i32, i32) {
+    let part = |v: i32| ((v as f32 * quality).round() as i32).max(1);
+    (part(w), part(h))
+}
+
 pub struct Frame<'a> {
     pub camera: Camera,
+    /// Share of the canvas to draw into, from its bottom left corner.
+    pub quality: f32,
     pub night: f32,
     pub time: f32,
     pub moving: &'a Instances,
@@ -225,6 +232,7 @@ impl Renderer {
 
         // Browsers may give a smaller buffer than the canvas asked for.
         let (w, h) = (gl.drawing_buffer_width().max(1), gl.drawing_buffer_height().max(1));
+        let (w, h) = scaled((w, h), frame.quality);
         let aspect = w as f32 / h as f32;
         let camera = frame.camera;
         let view =
