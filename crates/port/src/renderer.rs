@@ -6,7 +6,7 @@ use crate::scene::{self, Instances, HULL, LAMPS, STRIDE};
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{
     Document, HtmlCanvasElement, WebGl2RenderingContext as Gl, WebGlBuffer, WebGlContextAttributes, WebGlFramebuffer,
-    WebGlPowerPreference, WebGlProgram, WebGlTexture, WebGlUniformLocation, WebGlVertexArrayObject,
+    WebGlPowerPreference, WebGlProgram, WebGlShader, WebGlTexture, WebGlUniformLocation, WebGlVertexArrayObject,
 };
 
 const TAN_HALF_FOV: f32 = 0.2867; // 32 degrees, vertical
@@ -103,19 +103,9 @@ impl Renderer {
             .dyn_into()?;
 
         let scene_vert = include_str!("shaders/scene.vert");
-        let main = program(
-            &gl,
-            scene_vert,
-            include_str!("shaders/scene.frag"),
-            &["uView", "uSun", "uEye", "uSunDir", "uNight", "uTime", "uLamps", "uLabels", "uShadow"],
-        )?;
-        let shadow = program(&gl, scene_vert, include_str!("shaders/shadow.frag"), &["uView"])?;
-        let sky = program(
-            &gl,
-            include_str!("shaders/sky.vert"),
-            include_str!("shaders/sky.frag"),
-            &["uRight", "uUp", "uForward", "uTan", "uShift", "uSunDir", "uNight"],
-        )?;
+        let main = compile(&gl, scene_vert, include_str!("shaders/scene.frag"))?;
+        let shadow = compile(&gl, scene_vert, include_str!("shaders/shadow.frag"))?;
+        let sky = compile(&gl, include_str!("shaders/sky.vert"), include_str!("shaders/sky.frag"))?;
 
         let cube = cube_mesh();
         let fixed = batch(&gl, &cube, &scene::fixed())?;
@@ -150,6 +140,14 @@ impl Renderer {
         gl.draw_buffers(&js_sys::Array::of1(&JsValue::from(Gl::NONE)));
         gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
 
+        let main = finish(
+            &gl,
+            main,
+            &["uView", "uSun", "uEye", "uSunDir", "uNight", "uTime", "uLamps", "uLabels", "uShadow"],
+        )?;
+        let shadow = finish(&gl, shadow, &["uView"])?;
+        let sky = finish(&gl, sky, &["uRight", "uUp", "uForward", "uTan", "uShift", "uSunDir", "uNight"])?;
+
         let labels = gl.create_texture().ok_or("no texture")?;
         let sky_vao = gl.create_vertex_array().ok_or("no vertex array")?;
         gl.enable(Gl::DEPTH_TEST);
@@ -172,7 +170,7 @@ impl Renderer {
         })
     }
 
-    /// Call again once the web font is ready.
+    /// Call once the web font is ready.
     pub fn paint_labels(&self, document: &Document) -> Result<(), JsValue> {
         let gl = &self.gl;
         let canvas = labels::paint(document)?;
@@ -267,20 +265,33 @@ impl Renderer {
     }
 }
 
-fn program(gl: &Gl, vert: &str, frag: &str, uniforms: &[&'static str]) -> Result<Program, JsValue> {
+/// Starts building a program. Nothing is waited for here, so the browser can
+/// compile all of them side by side.
+fn compile(gl: &Gl, vert: &str, frag: &str) -> Result<(WebGlProgram, [WebGlShader; 2]), JsValue> {
     let program = gl.create_program().ok_or("no program")?;
-    for (kind, source) in [(Gl::VERTEX_SHADER, vert), (Gl::FRAGMENT_SHADER, frag)] {
+    let shader = |kind, source| -> Result<WebGlShader, JsValue> {
         let shader = gl.create_shader(kind).ok_or("no shader")?;
         gl.shader_source(&shader, source);
         gl.compile_shader(&shader);
-        if !gl.get_shader_parameter(&shader, Gl::COMPILE_STATUS).is_truthy() {
-            return Err(gl.get_shader_info_log(&shader).unwrap_or_default().into());
-        }
         gl.attach_shader(&program, &shader);
-    }
+        Ok(shader)
+    };
+    let shaders = [shader(Gl::VERTEX_SHADER, vert)?, shader(Gl::FRAGMENT_SHADER, frag)?];
     gl.link_program(&program);
+    Ok((program, shaders))
+}
+
+fn finish(
+    gl: &Gl,
+    (program, shaders): (WebGlProgram, [WebGlShader; 2]),
+    uniforms: &[&'static str],
+) -> Result<Program, JsValue> {
     if !gl.get_program_parameter(&program, Gl::LINK_STATUS).is_truthy() {
-        return Err(gl.get_program_info_log(&program).unwrap_or_default().into());
+        let mut log = gl.get_program_info_log(&program).unwrap_or_default();
+        for shader in &shaders {
+            log += &gl.get_shader_info_log(shader).unwrap_or_default();
+        }
+        return Err(log.into());
     }
     let uniforms = uniforms.iter().map(|&n| (n, gl.get_uniform_location(&program, n))).collect();
     Ok(Program { program, uniforms })

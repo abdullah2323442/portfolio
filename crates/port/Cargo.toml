@@ -17,8 +17,8 @@ wasm-bindgen-futures = "0.4"
 [dependencies.web-sys]
 version = "0.3"
 features = [
-  "CanvasRenderingContext2d", "CssStyleDeclaration", "Document", "DomRect", "DomTokenList",
-  "Element", "Event", "EventTarget", "FocusOptions", "FontFaceSet", "HtmlCanvasElement", "HtmlDetailsElement",
+  "CanvasRenderingContext2d", "console", "FocusOptions", "CssStyleDeclaration", "Document", "DomRect", "DomTokenList",
+  "Element", "Event", "EventTarget", "FontFaceSet", "HtmlCanvasElement", "HtmlDetailsElement",
   "HtmlElement", "KeyboardEvent", "MediaQueryList", "NodeList", "Performance", "PointerEvent",
   "ScrollBehavior", "ScrollIntoViewOptions", "ScrollLogicalPosition", "Storage",
   "WebGl2RenderingContext", "WebGlBuffer", "WebGlContextAttributes", "WebGlFramebuffer",

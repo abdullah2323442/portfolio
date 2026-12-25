@@ -105,7 +105,6 @@ fn theme_switch(window: &Window, document: &Document) -> Result<(), JsValue> {
 fn open_port(window: Window, document: Document, canvas: HtmlCanvasElement) -> Result<(), JsValue> {
     let small = canvas.client_width() < 800;
     let renderer = Renderer::new(&canvas, small)?;
-    renderer.paint_labels(&document)?;
 
     let mut stops = Vec::new();
     for id in std::iter::once("top").chain(PROJECTS.iter().map(|p| p.id)) {
@@ -136,17 +135,19 @@ fn open_port(window: Window, document: Document, canvas: HtmlCanvasElement) -> R
         canvas,
     }));
     connect(&port)?;
-    repaint_when_font_loads(port.clone());
-    run(port)
+    paint_then_run(port);
+    Ok(())
 }
 
-fn repaint_when_font_loads(port: Shared) {
+/// Paints the container names, then starts drawing. Waits for the font so the
+/// names are painted once; if it fails to load, the fallback font is used.
+fn paint_then_run(port: Shared) {
     let document = port.borrow().document.clone();
     wasm_bindgen_futures::spawn_local(async move {
-        if wasm_bindgen_futures::JsFuture::from(document.fonts().load(labels::FONT)).await.is_ok() {
-            let mut port = port.borrow_mut();
-            let _ = port.renderer.paint_labels(&document);
-            port.drawn = None;
+        let _ = wasm_bindgen_futures::JsFuture::from(document.fonts().load(labels::FONT)).await;
+        let painted = port.borrow().renderer.paint_labels(&document);
+        if let Err(error) = painted.and_then(|()| run(port)) {
+            web_sys::console::warn_1(&error);
         }
     });
 }
@@ -356,7 +357,9 @@ impl Port {
     fn frame(&mut self, now: f64) {
         let raw = ((now - self.last) / 1000.0) as f32;
         self.last = now;
-        let dt = raw.clamp(0.0, 0.05);
+        // Easing may take large steps, so the camera keeps up on slow devices.
+        // The crane may not, or it would jump.
+        let dt = raw.clamp(0.0, 0.5);
 
         let rect = self.canvas.get_bounding_client_rect();
         let height = self.window.inner_height().ok().and_then(|v| v.as_f64()).unwrap_or(0.0);
@@ -380,7 +383,7 @@ impl Port {
 
         if !self.calm {
             if !self.paused {
-                self.clock += dt;
+                self.clock += dt.min(0.05);
             }
             let (x, y) = self.pointer.unwrap_or_default();
             self.sway.0 += (x - self.sway.0) * camera_ease * 0.4;
