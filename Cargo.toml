@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["crates/content", "crates/site", "crates/port"]
+
+[workspace.package]
+edition = "2021"
+version = "1.0.0"
+publish = false
+
+# The WebAssembly module is downloaded by every visitor: optimise for size.
+[profile.release.package.port]
+opt-level = "s"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+
+# The generator is only run on a developer machine or in CI: build it quickly.
+[profile.dev]
+debug = false
